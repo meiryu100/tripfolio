@@ -5,12 +5,15 @@ import Link from "next/link";
 import { trackClick } from "@/components/analytics";
 import { useState, useSyncExternalStore } from "react";
 import { buttonClass } from "@/components/button-class";
+import { CountrySearch } from "@/components/country-search";
+import { MapLegend } from "@/features/map/legend";
 import { WorldMap } from "@/features/map/world-map";
 import { ShareDemoMapButton } from "@/features/share/share";
 import { computeStats } from "@/features/stats/compute";
 import { getCountry } from "@/lib/countries";
 import { getRegion, REGION_COUNTRIES, withRegionCountries } from "@/lib/regions";
 import type { CountryStatus } from "@/lib/types";
+import { pulseCountry } from "@/lib/ui";
 import { saveDemoPicks } from "./demo-picks";
 
 const NEXT: Record<string, CountryStatus | undefined> = { none: "visited", visited: "wishlist", wishlist: undefined };
@@ -59,6 +62,13 @@ export function DemoMap() {
     setCountries(cycle(code));
     setLast(code);
   };
+  // Search marks a country visited (small ones are hard to tap on a phone); it never clears one.
+  const pick = (code: string) => {
+    setCountries((s) => (s[code] ? s : { ...s, [code]: "visited" }));
+    setLast(code);
+    pulseCountry(code);
+    trackClick("demo_search");
+  };
   const toggleRegion = (code: string) => {
     setRegions(cycle(code));
     setLast(code);
@@ -71,18 +81,22 @@ export function DemoMap() {
 
   return (
     <div className="rounded-3xl border border-border bg-surface/85 p-3 shadow-card backdrop-blur sm:p-4">
+      <CountrySearch onPick={(c) => pick(c.code)} statuses={statuses} placeholder="Search a country you've been to…" className="mb-3" />
+      {/* The legend sits under the map, not on it: on a phone it would cover South America and Africa. */}
       <WorldMap
         statuses={statuses}
         onSelect={toggle}
         regionStatuses={regions}
         onSelectRegion={toggleRegion}
+        legend={false}
         className="aspect-[4/3] w-full sm:aspect-[16/9]"
       />
+      <MapLegend className="mt-2 w-fit border-0 bg-transparent px-1 py-0 shadow-none [backdrop-filter:none]" />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
         <p className="min-h-6 text-sm text-muted" aria-live="polite">
           {lastLabel
             ? `${lastLabel}: ${lastStatus === "visited" ? "visited" : lastStatus === "wishlist" ? "want to go" : "cleared"}`
-            : "Tap a country: once for visited, twice for want to go, three times to clear."}
+            : "Search above, or tap a country: once for visited, twice for want to go, three times to clear."}
         </p>
         <dl className="flex gap-4 text-sm">
           <Stat label={stats.visited === 1 ? "country" : "countries"} value={stats.visited} />
