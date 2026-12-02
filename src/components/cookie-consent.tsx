@@ -91,12 +91,16 @@ export function CookieBanner() {
       aria-label="Cookie consent"
       className="animate-fade fixed inset-x-0 bottom-0 z-[45] p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:p-4 md:pb-4"
     >
-      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-surface p-3 shadow-float sm:p-4">
+      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-surface p-2.5 shadow-float sm:p-4">
         <div className="flex items-start gap-3">
           <Cookie className="mt-0.5 hidden size-5 shrink-0 text-brand sm:block" aria-hidden />
-          <p className="min-w-0 text-sm">
-            Essential cookies keep you signed in. With your OK we also note which link brought you here and use Google Analytics to
-            see how the site is used. No ads.{" "}
+          <p className="min-w-0 text-[13px] leading-snug sm:text-sm">
+            {/* Phones get the short version, so the banner doesn't cover a quarter of the first screen. */}
+            <span className="sm:hidden">Essential cookies keep you signed in; analytics only with your OK. No ads. </span>
+            <span className="hidden sm:inline">
+              Essential cookies keep you signed in. With your OK we also note which link brought you here and use Google Analytics to
+              see how the site is used. No ads.{" "}
+            </span>
             <button
               type="button"
               onClick={() => setDetails((d) => !d)}
@@ -131,10 +135,10 @@ export function CookieBanner() {
         )}
 
         <div className="mt-2 grid grid-cols-2 gap-2 sm:mt-3">
-          <button type="button" disabled={saving} onClick={() => choose("all")} className={buttonClass("secondary", "md", "w-full")}>
+          <button type="button" disabled={saving} onClick={() => choose("all")} className={buttonClass("secondary", "sm", "w-full sm:h-11 sm:rounded-xl")}>
             Accept all
           </button>
-          <button type="button" disabled={saving} onClick={() => choose("essential")} className={buttonClass("secondary", "md", "w-full")}>
+          <button type="button" disabled={saving} onClick={() => choose("essential")} className={buttonClass("secondary", "sm", "w-full sm:h-11 sm:rounded-xl")}>
             Essential only
           </button>
         </div>
