@@ -48,7 +48,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 /** AI-native loading indicator: a 3-dot pulse. */
 export function Spinner({ className, label = "Loading" }: { className?: string; label?: string }) {
   return (
-    <span role="status" aria-label={label} className={cn("typing-dots text-brand-bright", className)}>
+    <span role="status" aria-label={label} className={cn("typing-dots text-brand", className)}>
       <span />
       <span />
       <span />
@@ -59,7 +59,7 @@ export function Spinner({ className, label = "Loading" }: { className?: string; 
 // ─── Form fields ─────────────────────────────────────────────────────────────
 
 const inputClass =
-  "w-full rounded-xl border border-border bg-surface px-3.5 text-base text-fg shadow-[inset_0_1px_2px_rgb(19_78_74/0.06)] placeholder:text-muted/80 outline-none transition duration-200 focus:border-brand-bright focus:ring-4 focus:ring-brand-bright/15 aria-invalid:border-danger aria-invalid:ring-danger/15";
+  "w-full rounded-2xl border border-border bg-surface px-4 text-base text-fg shadow-[inset_0_1px_2px_rgb(30_80_150/0.05)] placeholder:text-muted/80 outline-none transition duration-200 focus:border-brand focus:ring-4 focus:ring-brand/15 aria-invalid:border-danger aria-invalid:ring-danger/15";
 
 interface FieldProps {
   label: string;
@@ -83,7 +83,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
           id={inputId}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${inputId}-err` : undefined}
-          className={cn(inputClass, "h-11")}
+          className={cn(inputClass, "h-12")}
           {...props}
         />
         {error ? (
@@ -128,7 +128,7 @@ export function Textarea({
 export function FormError({ message }: { message?: string | null }) {
   if (!message) return null;
   return (
-    <div role="alert" className="flex items-start gap-2 rounded-xl bg-danger/10 px-3.5 py-2.5 text-sm text-danger">
+    <div role="alert" className="flex items-start gap-2 rounded-2xl bg-danger/10 px-4 py-3 text-sm text-danger">
       <AlertTriangle className="mt-0.5 size-4 shrink-0" />
       {message}
     </div>
@@ -199,11 +199,11 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("animate-rise flex flex-col items-center rounded-2xl border border-border bg-surface/70 px-6 py-10 text-center shadow-soft", className)}>
-      <div className="bg-aurora mb-4 flex size-14 items-center justify-center rounded-2xl text-white shadow-glow [&_svg]:size-7" aria-hidden>
+    <div className={cn("animate-rise flex flex-col items-center rounded-3xl bg-surface px-6 py-10 text-center shadow-card", className)}>
+      <div className="mb-4 flex size-14 items-center justify-center rounded-full bg-brand-soft text-brand [&_svg]:size-7" aria-hidden>
         {icon}
       </div>
-      <p className="font-semibold">{title}</p>
+      <p className="font-heading text-lg font-bold tracking-tight">{title}</p>
       {body && <p className="mt-1 max-w-sm text-sm text-muted">{body}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -220,11 +220,11 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <div role="alert" className="animate-rise flex flex-col items-center rounded-2xl border border-border bg-surface px-6 py-10 text-center shadow-card">
-      <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-danger/10 text-danger">
+    <div role="alert" className="animate-rise flex flex-col items-center rounded-3xl bg-surface px-6 py-10 text-center shadow-card">
+      <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-danger/10 text-danger">
         <AlertTriangle className="size-6" />
       </div>
-      <p className="font-semibold">{title}</p>
+      <p className="font-heading text-lg font-bold tracking-tight">{title}</p>
       {body && <p className="mt-1 max-w-sm text-sm text-muted">{body}</p>}
       {onRetry && (
         <Button variant="secondary" className="mt-4" onClick={onRetry}>
@@ -300,7 +300,7 @@ export function Sheet({
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 flex items-end justify-center sm:items-center sm:p-6" style={{ zIndex: z }}>
-      <div className="animate-fade absolute inset-0 bg-[#0b2a2e]/35 backdrop-blur-[3px]" onClick={onClose} />
+      <div className="animate-fade absolute inset-0 bg-[#11233f]/30 backdrop-blur-[2px]" onClick={onClose} />
       <div
         ref={panel}
         role="dialog"
@@ -308,11 +308,11 @@ export function Sheet({
         aria-label={label}
         tabIndex={-1}
         className={cn(
-          "animate-sheet relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-border bg-surface shadow-float outline-none sm:max-w-lg sm:rounded-3xl",
+          "animate-sheet relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[32px] bg-surface shadow-float outline-none sm:max-w-lg sm:rounded-[32px] dark:border dark:border-border",
           className,
         )}
       >
-        <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-border sm:hidden" />
+        <div className="mx-auto mt-3 h-1.5 w-11 shrink-0 rounded-full bg-border sm:hidden" />
         {children}
       </div>
     </div>,

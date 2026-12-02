@@ -135,7 +135,7 @@ export function ByContinent({ stats, className }: { stats: TravelStats; classNam
             <span className="truncate">{r.name}</span>
             <span className="h-2.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
               <span
-                className="block h-full rounded-full bg-gradient-to-r from-brand-bright to-brand-2 transition-[width] duration-1000"
+                className="block h-full rounded-full bg-brand transition-[width] duration-1000"
                 style={{ width: `${(r.visited / max) * 100}%` }}
               />
             </span>
