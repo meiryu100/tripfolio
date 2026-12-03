@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { CountrySearch } from "@/components/country-search";
+import { SkyScene } from "@/components/illustrations";
 import { Logo } from "@/components/logo";
 import { Button, FormError, Input, Spinner } from "@/components/ui";
 import { useQueryClient } from "@tanstack/react-query";
@@ -130,8 +131,11 @@ export default function OnboardingPage() {
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pb-8 sm:px-6">
         {step === 0 && (
           <Centered>
-            <Image src={mark} alt="" priority className="animate-float h-32 w-auto drop-shadow-xl" />
-            <h1 className="mt-6 max-w-full text-4xl font-bold tracking-tight [overflow-wrap:anywhere]">
+            <div className="relative">
+              <SkyScene plane={false} className="w-64 sm:w-72" />
+              <Image src={mark} alt="" priority className="animate-float absolute top-1/2 left-1/2 h-24 w-auto -translate-x-1/2 -translate-y-1/2 drop-shadow-xl" />
+            </div>
+            <h1 className="mt-4 max-w-full text-4xl font-extrabold tracking-tight [overflow-wrap:anywhere]">
               Welcome to Tripfolio{hasName(me) ? `, ${me.firstName}` : ""} 🌎
             </h1>
             <p className="mt-3 max-w-md text-lg text-muted">
@@ -232,7 +236,7 @@ function YearsStep({ codes, onDone }: { codes: string[]; onDone: () => void }) {
         {codes.map((code) => {
           const c = getCountry(code);
           return (
-            <li key={code} className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2">
+            <li key={code} className="flex min-h-12 items-center gap-3 rounded-[20px] bg-surface px-3 py-2 shadow-soft dark:border dark:border-border">
               <span aria-hidden className="text-xl leading-none">
                 {c?.flag}
               </span>
@@ -249,7 +253,7 @@ function YearsStep({ codes, onDone }: { codes: string[]; onDone: () => void }) {
                     return next;
                   })
                 }
-                className="h-9 rounded-xl border border-border bg-surface px-2 text-sm text-fg"
+                className="h-9 rounded-full border border-border bg-surface px-3 text-sm text-fg"
               >
                 <option value="">No trip</option>
                 {options.map((y) => (
@@ -262,7 +266,7 @@ function YearsStep({ codes, onDone }: { codes: string[]; onDone: () => void }) {
           );
         })}
       </ul>
-      <div className="sticky bottom-0 mt-auto flex items-center justify-between gap-3 glass -mx-4 px-4 pt-4 pb-3 sm:-mx-6 sm:px-6">
+      <div className="sticky bottom-0 mt-auto flex items-center justify-between gap-3 bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] -mx-4 px-4 pt-4 pb-3 backdrop-blur-md sm:-mx-6 sm:px-6">
         <Button variant="ghost" size="lg" onClick={onDone} disabled={saving}>
           Skip
         </Button>
@@ -398,7 +402,7 @@ function PickStep({
       {onImport && (
         <button
           onClick={onImport}
-          className="mb-4 flex min-h-12 w-full items-center gap-3 rounded-2xl border border-border bg-brand-soft px-4 py-2.5 text-left font-medium text-brand transition hover:shadow-soft"
+          className="mb-4 flex min-h-12 w-full items-center gap-3 rounded-full bg-brand-soft px-5 py-2.5 text-left font-bold text-brand transition hover:shadow-soft"
         >
           <Camera className="size-5 shrink-0" aria-hidden />
           <span className="min-w-0 flex-1">
@@ -433,7 +437,7 @@ function PickStep({
         )}
       </div>
 
-      <div className="sticky bottom-0 mt-auto flex items-center justify-between gap-3 glass -mx-4 px-4 pt-4 pb-3 sm:-mx-6 sm:px-6">
+      <div className="sticky bottom-0 mt-auto flex items-center justify-between gap-3 bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] -mx-4 px-4 pt-4 pb-3 backdrop-blur-md sm:-mx-6 sm:px-6">
         <Button variant="ghost" size="lg" onClick={onSkip}>
           Skip
         </Button>

@@ -47,6 +47,21 @@
   --highlight: 0 0 #0000;
   --pressed: inset 0 2px 4px rgb(30 80 150 / 0.12);
   --glow: 0 14px 32px -12px rgb(30 107 230 / 0.42);
+
+  /* Pastel illustrations (hero, empty states) */
+  --ill-sky: #dcebff;
+  --ill-sun: #ffe2a8;
+  --ill-mtn-far: #b9d2f3;
+  --ill-mtn-near: #8db5ec;
+  --ill-snow: #ffffff;
+  --ill-hill-far: #a9dfc4;
+  --ill-hill-near: #7fcca6;
+  --ill-lake: #cfe4ff;
+  --ill-pine: #4fae86;
+  --ill-cloud: #ffffff;
+  --ill-route: #1e6be6;
+  --ill-plane: #ffffff;
+  --ill-plane-wing: #1e6be6;
 }
 
 /* Night sky: deep navy wash, slate-blue cards, the same soft pastel accents. */
@@ -85,6 +100,20 @@
   --highlight: 0 0 #0000;
   --pressed: inset 0 2px 4px rgb(0 0 0 / 0.4);
   --glow: 0 14px 32px -12px rgb(120 169 255 / 0.35);
+
+  --ill-sky: #1b3358;
+  --ill-sun: #f2d08b;
+  --ill-mtn-far: #2d4d7c;
+  --ill-mtn-near: #3a64a0;
+  --ill-snow: #d6e4f7;
+  --ill-hill-far: #2f6b58;
+  --ill-hill-near: #3a8a6e;
+  --ill-lake: #4a78b8;
+  --ill-pine: #24564a;
+  --ill-cloud: #3a5682;
+  --ill-route: #78a9ff;
+  --ill-plane: #e8f0fb;
+  --ill-plane-wing: #78a9ff;
 }
 
 @theme inline {

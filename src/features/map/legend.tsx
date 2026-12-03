@@ -7,8 +7,11 @@ export function MapLegend({
   photos,
   onTogglePhotos,
   compact,
+  plain,
 }: {
   className?: string;
+  /** No pill background (when the legend sits inside a card rather than on the map). */
+  plain?: boolean;
   /** Phones: one small row, without "Not visited" (the plain land color speaks for itself). */
   compact?: boolean;
   photos?: boolean;
@@ -22,7 +25,8 @@ export function MapLegend({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-surface/95 px-3.5 py-2 text-xs font-semibold text-muted shadow-card dark:border dark:border-border",
+        "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-muted",
+        plain ? "px-1" : "rounded-2xl bg-surface/95 px-3.5 py-2 shadow-card dark:border dark:border-border",
         compact && "max-md:gap-x-2 max-md:px-2.5 max-md:py-1.5 max-md:text-[11px]",
         className,
       )}

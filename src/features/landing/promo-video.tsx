@@ -64,7 +64,7 @@ export function PromoVideo({ version = "short" }: { version?: keyof typeof VIDEO
       preload="none"
       controls={reduced}
       aria-label={promo.label}
-      className="aspect-video w-full rounded-3xl border border-border bg-surface shadow-card"
+      className="aspect-video w-full rounded-[28px] bg-surface shadow-card dark:border dark:border-border"
     />
   );
 }

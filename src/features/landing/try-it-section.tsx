@@ -12,7 +12,7 @@ export function TryItSection() {
     <>
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6" aria-labelledby="try-it">
         <div className="mx-auto max-w-3xl text-center">
-          <h2 id="try-it" className="text-4xl leading-[1.05] font-bold tracking-tight sm:text-6xl">
+          <h2 id="try-it" className="text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-6xl">
             Try the <span className="text-gradient">travel map</span> now
           </h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-muted sm:text-xl">
@@ -26,7 +26,7 @@ export function TryItSection() {
       </section>
 
       <section className="mx-auto max-w-3xl px-4 pb-16 sm:px-6" aria-labelledby="app">
-        <h2 id="app" className="text-3xl font-bold tracking-tight">
+        <h2 id="app" className="text-3xl font-extrabold tracking-tight">
           A travel map app without the app store
         </h2>
         <div className="mt-4 grid gap-4 text-[17px] leading-relaxed text-muted">
@@ -55,7 +55,7 @@ export function TryItSection() {
       </section>
 
       <section className="mx-auto max-w-5xl px-4 pb-20 sm:px-6" aria-labelledby="in-action">
-        <h2 id="in-action" className="text-center text-3xl font-bold tracking-tight">
+        <h2 id="in-action" className="text-center text-3xl font-extrabold tracking-tight">
           See it in action
         </h2>
         <div className="mt-8">

@@ -4,7 +4,7 @@ import { trackClick } from "@/components/analytics";
 import { useProviders } from "@/features/auth/api";
 
 const buttonClass =
-  "flex h-12 w-full items-center justify-center gap-3 rounded-xl text-[15px] font-semibold shadow-soft transition duration-200 active:shadow-pressed";
+  "flex h-12 w-full items-center justify-center gap-3 rounded-full text-[15px] font-bold shadow-soft transition duration-200 active:shadow-pressed";
 
 /**
  * "Continue with Google", shown only when Google is configured on the server, then an "or"
