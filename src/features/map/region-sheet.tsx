@@ -66,7 +66,7 @@ function RegionBody({ code, username }: { code: string; username: string }) {
   return (
     <>
       <div className="flex items-start gap-4 px-6 pt-5 pb-4">
-        <span className="bg-aurora flex size-14 shrink-0 items-center justify-center rounded-2xl font-heading text-lg font-bold text-white shadow-glow" aria-hidden>
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-soft font-heading text-lg font-extrabold text-brand" aria-hidden>
           {region.abbr}
         </span>
         <div className="min-w-0 flex-1 pt-1">
@@ -105,7 +105,7 @@ function RegionBody({ code, username }: { code: string; username: string }) {
                     aria-checked={active}
                     onClick={() => !active && apply(code, value)}
                     className={cn(
-                      "flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-sm font-semibold transition duration-300",
+                      "flex min-h-11 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold transition duration-300",
                       active && value === "visited" && "bg-visited text-on-status shadow-soft",
                       active && value === "wishlist" && "bg-wishlist text-on-status shadow-soft",
                       active && value === null && "bg-surface text-fg shadow-soft",

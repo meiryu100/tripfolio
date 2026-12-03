@@ -81,13 +81,13 @@ export function ZoomControls({
   return (
     <div className={cn("absolute right-3 bottom-3 flex items-end gap-2", compact && "max-md:flex-col")}>
       {zoomed && (
-        <div className="animate-fade glass overflow-hidden rounded-xl border border-border shadow-card">
+        <div className="animate-fade overflow-hidden rounded-full bg-surface shadow-card dark:border dark:border-border">
           <MapButton label="Reset zoom" onClick={reset}>
             <Maximize2 className="size-3.5" />
           </MapButton>
         </div>
       )}
-      <div className="glass flex flex-col overflow-hidden rounded-xl border border-border shadow-card">
+      <div className="flex flex-col overflow-hidden rounded-full bg-surface shadow-card dark:border dark:border-border">
         <MapButton label="Zoom in" onClick={() => zoomBy(1.6)}>
           <Plus className="size-4" />
         </MapButton>

@@ -22,14 +22,14 @@ export function MapLegend({
   return (
     <div
       className={cn(
-        "glass flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-border px-3 py-2 text-xs text-muted shadow-card",
+        "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-surface/95 px-3.5 py-2 text-xs font-semibold text-muted shadow-card dark:border dark:border-border",
         compact && "max-md:gap-x-2 max-md:px-2.5 max-md:py-1.5 max-md:text-[11px]",
         className,
       )}
     >
       {items.map((i) => (
         <span key={i.label} className={cn("flex items-center gap-1.5", compact && i.hideCompact && "max-md:hidden")}>
-          <span className="size-2.5 rounded-full ring-1 ring-black/5" style={{ background: i.color }} aria-hidden />
+          <span className="size-2.5 rounded-[4px]" style={{ background: i.color }} aria-hidden />
           {i.label}
         </span>
       ))}
@@ -38,7 +38,7 @@ export function MapLegend({
           onClick={onTogglePhotos}
           aria-pressed={photos}
           className={cn(
-            "-my-1 flex min-h-8 items-center gap-1.5 rounded-lg px-1.5 transition duration-200",
+            "-my-1 flex min-h-8 items-center gap-1.5 rounded-full px-2 transition duration-200",
             compact && "max-md:-mx-1",
             photos ? "bg-brand-soft text-brand" : "hover:text-fg",
           )}
