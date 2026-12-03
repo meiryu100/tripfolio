@@ -270,12 +270,18 @@ export function Stat({
   );
 }
 
-export function BackLink({ fallback, label }: { fallback: string; label: string }) {
+export function BackLink({ fallback, label, overlay }: { fallback: string; label: string; overlay?: boolean }) {
   const router = useRouter();
   return (
     <button
       onClick={() => (window.history.length > 1 ? router.back() : router.push(fallback))}
-      className="-ml-1 mb-4 flex min-h-11 max-w-full items-center gap-1.5 rounded-lg px-1 py-1 text-[15px] font-medium text-muted transition hover:text-fg"
+      className={cn(
+        "flex min-h-11 max-w-full items-center gap-1.5 transition",
+        // overlay: a white pill for sitting on a cover photo.
+        overlay
+          ? "rounded-full bg-surface py-1 pr-4 pl-2.5 text-sm font-bold text-fg shadow-soft hover:bg-surface-2"
+          : "-ml-1 mb-4 rounded-lg px-1 py-1 text-[15px] font-medium text-muted hover:text-fg",
+      )}
     >
       <ArrowLeft className="size-5 shrink-0" aria-hidden />
       <span className="min-w-0 truncate">{label}</span>

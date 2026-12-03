@@ -36,7 +36,8 @@ export function Photo({
         aria-hidden={alt ? undefined : true}
         className={cn("flex items-center justify-center overflow-hidden", className)}
         style={{
-          background: `radial-gradient(120% 90% at 20% 10%, hsl(${hue} 85% 78%), transparent 60%), linear-gradient(135deg, hsl(${hue} 60% 58%), hsl(${(hue + 40) % 360} 55% 40%))`,
+          // Soft pastel wash (Sky look): light sky in the corner over a gentle two-tone gradient.
+          background: `radial-gradient(120% 90% at 20% 10%, hsl(${hue} 85% 90%), transparent 60%), linear-gradient(135deg, hsl(${hue} 65% 80%), hsl(${(hue + 30) % 360} 50% 66%))`,
         }}
       >
         <span className={cn("drop-shadow-lg", emojiSize)}>{emoji}</span>
