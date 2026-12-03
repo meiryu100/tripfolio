@@ -43,8 +43,8 @@ const FILL: Record<CountryStatus | "none", string> = {
 
 /** A region with no status of its own, inside a country that's marked: a lighter tint of the country's color. */
 const TINT: Record<CountryStatus, string> = {
-  visited: "color-mix(in oklab, var(--visited-fill) 45%, var(--land))",
-  wishlist: "color-mix(in oklab, var(--wishlist-fill) 45%, var(--land))",
+  visited: "var(--visited-tint)",
+  wishlist: "var(--wishlist-tint)",
 };
 
 const hoverClass =

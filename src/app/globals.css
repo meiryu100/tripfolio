@@ -37,6 +37,9 @@
   --wishlist-fill: #ffa86b;
   --photo-stroke: #1e6be6;
   --land: #dce8f5;
+  /* Regions with no status inside a marked country: a lighter tint of the country's color. */
+  --visited-tint: color-mix(in oklab, var(--visited-fill) 45%, var(--land));
+  --wishlist-tint: color-mix(in oklab, var(--wishlist-fill) 45%, var(--land));
   --ocean: #f8fbff;
   --danger: #d0342c;
   --on-status: #ffffff;
@@ -90,6 +93,9 @@
   --wishlist-fill: #f2995e;
   --photo-stroke: #9cc0ff;
   --land: #22344f;
+  /* Mixing toward the dark land turns orange brown, so dark mode keeps the hue and only softens it. */
+  --visited-tint: oklch(0.56 0.085 165);
+  --wishlist-tint: oklch(0.645 0.1 50);
   --ocean: #0e1a30;
   --danger: #ff8a80;
   --on-status: #0a1a33;
