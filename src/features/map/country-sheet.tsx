@@ -3,6 +3,7 @@
 import { CalendarDays, Check, ChevronRight, Circle, Compass, Heart, Images, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { TripCover } from "@/components/photo";
 import { Avatar, Button, Sheet, SheetClose, Skeleton } from "@/components/ui";
@@ -19,10 +20,13 @@ import { closeCountry, openTripEditor, pulseCountry, setMapView, toast, useUI } 
 import { cn, formatDateRange, plural } from "@/lib/utils";
 import { useSetCountryStatus, useUserMap } from "./api";
 
+// Country shapes (~100 KB) load on demand, like the world map.
+const CountryCloseUp = dynamic(() => import("./country-closeup-impl").then((m) => m.CountryCloseUp), { ssr: false });
+
 export function CountrySheet() {
   const sheet = useUI((s) => s.countrySheet);
   return (
-    <Sheet open={Boolean(sheet)} onClose={closeCountry} label="Country details">
+    <Sheet open={Boolean(sheet)} onClose={closeCountry} label="Country details" tone="page" handle={false}>
       {sheet && <CountrySheetBody key={sheet.code + sheet.username} code={sheet.code} username={sheet.username} />}
     </Sheet>
   );
@@ -59,22 +63,27 @@ function CountrySheetBody({ code, username }: { code: string; username: string }
 
   if (!country) return null;
   return (
-    <>
-      <div className="flex items-start gap-4 px-6 pt-5 pb-4">
-        <span className="text-6xl leading-none drop-shadow-sm" aria-hidden>
-          {country.flag}
-        </span>
-        <div className="min-w-0 flex-1 pt-1">
-          <h2 className="text-2xl font-bold tracking-tight">{country.name}</h2>
-          <p className="text-sm text-muted">
-            {country.capital && `${country.capital} · `}
-            {country.continent}
-          </p>
-        </div>
-        <SheetClose onClick={closeCountry} className="-mt-1 -mr-2" />
+    <div className="min-h-0 overflow-y-auto">
+      {/* Close-up of the country on its map, with the sheet's rounded top sliding over it. */}
+      <div className="relative h-36 bg-gradient-to-b from-bg-top to-surface-2 sm:h-40">
+        <CloseUp code={code} username={username} />
+        <SheetClose onClick={closeCountry} raised className="absolute top-3 right-3" />
       </div>
+      <div className="relative -mt-7 rounded-t-[28px] bg-bg px-5 pt-3 pb-6 shadow-[0_-12px_30px_-18px_rgb(20_40_80/0.3)] sm:px-6">
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border" aria-hidden />
+        <div className="mb-4 flex items-center gap-3">
+          <span className="text-4xl leading-none" aria-hidden>
+            {country.flag}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[28px] leading-tight font-extrabold tracking-tight">{country.name}</h2>
+            <p className="text-sm text-muted">
+              {country.capital && `${country.capital} · `}
+              {country.continent}
+            </p>
+          </div>
+        </div>
 
-      <div className="overflow-y-auto px-6 pb-6">
         {isMine ? <MyCountry code={code} name={country.name} /> : <TheirCountry code={code} username={username} />}
         {isRegionCountry(code) && <OpenRegionsMap country={code} />}
         <PeopleYouFollow code={code} exclude={isMine ? undefined : username} />
@@ -86,14 +95,20 @@ function CountrySheetBody({ code, username }: { code: string; username: string }
           <Compass className="size-4" aria-hidden /> Discover {country.name}
         </Link>
       </div>
-    </>
+    </div>
   );
 }
 
+/** The close-up shows the viewer's own colors on their map, or the other traveler's on theirs. */
+function CloseUp({ code, username }: { code: string; username: string }) {
+  const map = useUserMap(username);
+  return <CountryCloseUp code={code} statuses={map.data?.statuses ?? {}} className="absolute inset-0 size-full" />;
+}
+
 const OPTIONS: { value: CountryStatus | null; label: string; icon: typeof Check }[] = [
-  { value: null, label: "Not visited", icon: Circle },
   { value: "visited", label: "Visited", icon: Check },
   { value: "wishlist", label: "Want to visit", icon: Heart },
+  { value: null, label: "Not visited", icon: Circle },
 ];
 
 function MyCountry({ code, name }: { code: string; name: string }) {
@@ -127,7 +142,7 @@ function MyCountry({ code, name }: { code: string; name: string }) {
 
   return (
     <div>
-      <div role="radiogroup" aria-label="Status" className="grid grid-cols-3 gap-1 rounded-2xl bg-surface-2 p-1 shadow-pressed">
+      <div role="radiogroup" aria-label="Status" className="grid grid-cols-3 gap-1 rounded-full bg-surface p-1 shadow-card dark:border dark:border-border">
         {OPTIONS.map(({ value, label, icon: Icon }) => {
           const active = status === value;
           const disabled = locked && value !== "visited";
@@ -140,10 +155,11 @@ function MyCountry({ code, name }: { code: string; name: string }) {
               title={disabled ? "Countries with trips stay visited" : undefined}
               onClick={() => !active && apply(code, value)}
               className={cn(
-                "flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-1.5 text-sm sm:px-2 font-semibold transition duration-200 disabled:opacity-40",
-                active && value === "visited" && "bg-visited text-on-status shadow-soft",
-                active && value === "wishlist" && "bg-wishlist text-on-status shadow-soft",
-                active && value === null && "bg-surface text-fg shadow-soft",
+                "flex min-h-11 items-center justify-center gap-1.5 rounded-full px-1.5 text-sm font-semibold transition duration-200 disabled:opacity-40 sm:px-2",
+                // Map colors with dark text, so the control matches the country's fill on the map.
+                active && value === "visited" && "bg-visited-fill font-extrabold text-[#0b3b28]",
+                active && value === "wishlist" && "bg-wishlist-fill font-extrabold text-[#4a1f04]",
+                active && value === null && "bg-surface-2 font-bold text-fg",
                 !active && "text-muted hover:text-fg",
               )}
             >
@@ -155,11 +171,11 @@ function MyCountry({ code, name }: { code: string; name: string }) {
       </div>
       {locked && <p className="mt-2 text-xs text-muted">Countries with trips stay visited.</p>}
 
-      <h3 className="mt-6 mb-2 text-xs font-semibold tracking-wider text-muted uppercase">Your trips</h3>
+      <h3 className="mt-6 mb-2.5 text-[17px] font-extrabold tracking-tight">Your trips</h3>
       {tripsQuery.isPending ? (
         <Skeleton className="h-20" />
       ) : trips.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border px-4 py-5 text-center text-sm text-muted">
+        <p className="rounded-[22px] border border-dashed border-border bg-surface/60 px-4 py-5 text-center text-sm text-muted">
           {status === "visited" ? `Add dates, photos and a memory from ${name}.` : "Planning to go? Add a trip once you've been."}
         </p>
       ) : (
@@ -282,7 +298,7 @@ function TheirCountry({ code, username }: { code: string; username: string }) {
 
       {trips.length > 0 && (
         <>
-          <h3 className="mt-5 mb-2 text-xs font-semibold tracking-wider text-muted uppercase">{name}&apos;s trips</h3>
+          <h3 className="mt-5 mb-2.5 text-[17px] font-extrabold tracking-tight">{name}&apos;s trips</h3>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
             {trips.map((t) => (
               <TripRow key={t.id} trip={t} />
@@ -291,7 +307,7 @@ function TheirCountry({ code, username }: { code: string; username: string }) {
         </>
       )}
 
-      <div className="mt-5 flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-2">
+      <div className="mt-5 flex min-h-14 items-center justify-between gap-3 rounded-[22px] bg-surface px-4 py-2 shadow-card dark:border dark:border-border">
         <span className="text-sm">
           {myStatus === "visited" ? "You've been here too ✓" : myStatus === "wishlist" ? "On your wishlist ♡" : "Your map"}
         </span>
@@ -319,9 +335,9 @@ function OpenRegionsMap({ country }: { country: RegionCountry }) {
   return (
     <button
       onClick={open}
-      className="lift mt-5 flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-3 text-left shadow-soft"
+      className="lift mt-5 flex w-full items-center gap-3 rounded-[22px] bg-surface p-3 text-left shadow-card dark:border dark:border-border"
     >
-      <span className="bg-aurora flex size-11 shrink-0 items-center justify-center rounded-xl text-xl shadow-glow" aria-hidden>
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xl" aria-hidden>
         {info.flag}
       </span>
       <span className="min-w-0 flex-1">
@@ -343,8 +359,8 @@ function PeopleYouFollow({ code, exclude }: { code: string; exclude?: string }) 
   if (!visited.length && !wishlist.length) return null;
   return (
     <section className="mt-6">
-      <h3 className="mb-2 text-xs font-semibold tracking-wider text-muted uppercase">People you follow</h3>
-      <ul className="grid gap-1">
+      <h3 className="mb-2.5 text-[17px] font-extrabold tracking-tight">People you follow</h3>
+      <ul className="grid gap-1 rounded-[22px] bg-surface p-2 shadow-card dark:border dark:border-border">
         {visited.slice(0, 4).map((u) => (
           <PersonLine key={`v${u.id}`} user={u} text="visited" tone="visited" />
         ))}
@@ -381,11 +397,11 @@ function TripRow({ trip, index }: { trip: Trip; index?: number }) {
     <Link
       href={`/trips/${trip.id}`}
       onClick={closeCountry}
-      className="group flex gap-3 rounded-2xl border border-border p-2.5 transition duration-200 hover:border-brand/40 hover:bg-surface-2"
+      className="group flex gap-3 rounded-[20px] bg-surface p-2 pr-3 shadow-card transition duration-200 hover:bg-surface-2 dark:border dark:border-border"
     >
-      <TripCover photo={trip.cover} flag={flag} className="size-16 shrink-0 rounded-xl text-2xl" />
+      <TripCover photo={trip.cover} flag={flag} className="size-16 shrink-0 rounded-[14px] text-2xl" />
       <div className="min-w-0 flex-1 py-0.5">
-        <p className="truncate font-semibold">
+        <p className="truncate font-bold">
           {index !== undefined && <span className="mr-1.5 text-xs font-medium text-muted">#{index}</span>}
           {trip.title || getCountry(trip.countryCode)?.name}
         </p>

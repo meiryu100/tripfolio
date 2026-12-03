@@ -36,7 +36,7 @@ export default function MapPage() {
   }, [view, stats, regions.data]);
   // Phones: the screen minus the top bar (3.5rem) and the floating tab bar (4rem, its 0.75rem margin, a 0.75rem gap and the safe area).
   // Desktop: the screen minus the floating top bar (0.75rem + 3.5rem) and this page's padding.
-  const fill = "h-[calc(100dvh-9rem-env(safe-area-inset-bottom))] md:h-[calc(100dvh-5.75rem)] w-full rounded-none md:rounded-3xl border-0 md:border";
+  const fill = "h-[calc(100dvh-9rem-env(safe-area-inset-bottom))] md:h-[calc(100dvh-5.75rem)] w-full rounded-none md:rounded-[28px] md:shadow-card";
 
   return (
     // Fixed under the top bar on phones, so the page never scrolls and the map meets the tab bar.
@@ -46,7 +46,7 @@ export default function MapPage() {
       {view !== "world" && (
         <button
           onClick={() => setMapView("world")}
-          className="glass absolute top-3 left-3 flex min-h-10 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-semibold shadow-card md:hidden"
+          className="absolute top-3 left-3 flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-4 text-sm font-bold shadow-card md:hidden dark:border dark:border-border"
         >
           <Globe2 className="size-4" aria-hidden /> World
         </button>
@@ -54,7 +54,7 @@ export default function MapPage() {
       <button
         onClick={() => setImporting(true)}
         aria-label="Import from photos"
-        className="glass absolute top-3 right-3 flex size-11 items-center justify-center rounded-xl border border-border shadow-card md:hidden"
+        className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full bg-surface shadow-card md:hidden dark:border dark:border-border"
       >
         <Camera className="size-5" aria-hidden />
       </button>
@@ -62,8 +62,8 @@ export default function MapPage() {
       <div className="pointer-events-none absolute inset-x-3 top-3 hidden flex-wrap items-start justify-between gap-2 md:inset-x-6 md:top-6 md:flex">
         <div className="pointer-events-auto flex flex-col gap-2">
         <MapViewTabs username={me.username} />
-        <div className="glass rounded-2xl border border-border px-4 py-2.5 shadow-card">
-          <p className="font-heading text-lg leading-tight font-bold">
+        <div className="self-start rounded-3xl bg-surface px-5 py-3 shadow-card dark:border dark:border-border">
+          <p className="font-heading text-lg leading-tight font-extrabold tracking-tight">
             <span className="text-visited">{summary.visited}</span> visited · <span className="text-wishlist">{summary.wishlist}</span> to go
           </p>
           <p className="text-xs text-muted">{summary.caption}</p>
@@ -82,7 +82,7 @@ export default function MapPage() {
           )}
           <button
             onClick={() => setImporting(true)}
-            className="glass flex h-12 shrink-0 items-center gap-2 rounded-2xl border border-border px-4 text-sm font-semibold shadow-card hover:text-brand"
+            className="flex h-13 shrink-0 items-center gap-2 rounded-full bg-surface px-5 text-sm font-bold shadow-card hover:text-brand dark:border dark:border-border"
           >
             <Camera className="size-4" aria-hidden /> Import
           </button>

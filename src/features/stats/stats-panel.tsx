@@ -12,15 +12,15 @@ const MILESTONE_ICONS = { flag: Flag, plane: Plane, globe: Globe2, mountain: Mou
 export function WorldProgress({ stats, className, own = true }: { stats: TravelStats; className?: string; own?: boolean }) {
   const pct = stats.explored;
   return (
-    <section aria-label="World progress" className={cn("rounded-2xl border border-border bg-surface p-5 shadow-card", className)}>
+    <section aria-label="World progress" className={cn("rounded-[28px] bg-surface p-5 shadow-card dark:border dark:border-border", className)}>
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-muted">{own ? "Your World" : "Their World"}</p>
-          <p className="font-heading text-2xl font-bold tracking-tight">
+          <p className="font-heading text-2xl font-extrabold tracking-tight">
             {stats.visited} <span className="text-muted">/ {WORLD_TOTAL} countries</span>
           </p>
         </div>
-        <p className="font-heading text-4xl font-bold text-gradient">
+        <p className="font-heading text-4xl font-extrabold tracking-tight text-brand">
           <CountUp value={pct} decimals={1} suffix="%" />
         </p>
       </div>
@@ -30,10 +30,10 @@ export function WorldProgress({ stats, className, own = true }: { stats: TravelS
         aria-valuemax={100}
         aria-valuenow={Math.round(pct)}
         aria-label="Share of the world explored"
-        className="mt-3 h-3 overflow-hidden rounded-full bg-surface-2 shadow-pressed"
+        className="mt-3 h-2.5 overflow-hidden rounded-full bg-surface-2"
       >
         <div
-          className="bg-aurora h-full rounded-full transition-[width] duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          className="h-full rounded-full bg-brand transition-[width] duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
           style={{ width: `${Math.max(pct, pct > 0 ? 1.5 : 0)}%` }}
         />
       </div>
@@ -50,9 +50,9 @@ export function WorldProgress({ stats, className, own = true }: { stats: TravelS
 
 export function ContinentChecklist({ stats, className }: { stats: TravelStats; className?: string }) {
   return (
-    <section aria-label="Continents" className={cn("rounded-2xl border border-border bg-surface p-5 shadow-card", className)}>
+    <section aria-label="Continents" className={cn("rounded-[28px] bg-surface p-5 shadow-card dark:border dark:border-border", className)}>
       <div className="mb-3 flex items-baseline justify-between">
-        <h3 className="font-semibold">Continents</h3>
+        <h3 className="font-extrabold tracking-tight">Continents</h3>
         <span className="text-sm text-muted tabular-nums">{stats.continentsVisited} / 7</span>
       </div>
       <ul className="grid gap-2">
@@ -64,7 +64,7 @@ export function ContinentChecklist({ stats, className }: { stats: TravelStats; c
               <span
                 className={cn(
                   "flex size-5 items-center justify-center rounded-full",
-                  done ? "bg-visited text-on-status" : "bg-surface-2 shadow-pressed",
+                  done ? "bg-visited-fill text-white dark:text-[#0b3b28]" : "bg-surface-2",
                 )}
                 aria-hidden
               >
@@ -91,8 +91,8 @@ export function ContinentChecklist({ stats, className }: { stats: TravelStats; c
 
 export function Milestones({ stats, className }: { stats: TravelStats; className?: string }) {
   return (
-    <section aria-label="Travel milestones" className={cn("rounded-2xl border border-border bg-surface p-5 shadow-card", className)}>
-      <h3 className="mb-3 font-semibold">Travel Milestones</h3>
+    <section aria-label="Travel milestones" className={cn("rounded-[28px] bg-surface p-5 shadow-card dark:border dark:border-border", className)}>
+      <h3 className="mb-3 font-extrabold tracking-tight">Travel Milestones</h3>
       <ul className="grid grid-cols-5 gap-2">
         {stats.milestones.map((m) => {
           const Icon = MILESTONE_ICONS[m.icon as keyof typeof MILESTONE_ICONS];
@@ -100,10 +100,8 @@ export function Milestones({ stats, className }: { stats: TravelStats; className
             <li key={m.count} className="flex flex-col items-center gap-1.5 text-center">
               <span
                 className={cn(
-                  "flex size-12 items-center justify-center rounded-2xl transition duration-300",
-                  m.reached
-                    ? "bg-aurora text-white shadow-glow"
-                    : "bg-surface-2 text-muted/60 shadow-pressed",
+                  "flex size-12 items-center justify-center rounded-full transition duration-300",
+                  m.reached ? "bg-brand text-brand-fg shadow-soft" : "bg-surface-2 text-muted/60",
                 )}
                 aria-hidden
               >
@@ -127,8 +125,8 @@ export function ByContinent({ stats, className }: { stats: TravelStats; classNam
   const max = Math.max(1, ...rows.map((r) => r.visited));
   if (!rows.length) return null;
   return (
-    <section aria-label="Countries by continent" className={cn("rounded-2xl border border-border bg-surface p-5 shadow-card", className)}>
-      <h3 className="mb-3 font-semibold">Countries by Continent</h3>
+    <section aria-label="Countries by continent" className={cn("rounded-[28px] bg-surface p-5 shadow-card dark:border dark:border-border", className)}>
+      <h3 className="mb-3 font-extrabold tracking-tight">Countries by Continent</h3>
       <ul className="grid gap-2.5">
         {rows.map((r) => (
           <li key={r.name} className="grid grid-cols-[7.5rem_1fr_2rem] items-center gap-3 text-sm">

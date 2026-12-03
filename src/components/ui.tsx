@@ -263,6 +263,8 @@ export function Sheet({
   label,
   className,
   z = 50,
+  tone = "surface",
+  handle = true,
 }: {
   open: boolean;
   onClose: () => void;
@@ -270,6 +272,10 @@ export function Sheet({
   label: string;
   className?: string;
   z?: number;
+  /** "page": the near-white page color, so white cards inside stand out. */
+  tone?: "surface" | "page";
+  /** The drag handle on phones (off when the content draws its own). */
+  handle?: boolean;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
@@ -308,11 +314,12 @@ export function Sheet({
         aria-label={label}
         tabIndex={-1}
         className={cn(
-          "animate-sheet relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[32px] bg-surface shadow-float outline-none sm:max-w-lg sm:rounded-[32px] dark:border dark:border-border",
+          "animate-sheet relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[32px] shadow-float outline-none sm:max-w-lg sm:rounded-[32px] dark:border dark:border-border",
+          tone === "page" ? "bg-bg" : "bg-surface",
           className,
         )}
       >
-        <div className="mx-auto mt-3 h-1.5 w-11 shrink-0 rounded-full bg-border sm:hidden" />
+        {handle && <div className="mx-auto mt-3 h-1.5 w-11 shrink-0 rounded-full bg-border sm:hidden" />}
         {children}
       </div>
     </div>,
@@ -320,12 +327,17 @@ export function Sheet({
   );
 }
 
-export function SheetClose({ onClick, className }: { onClick: () => void; className?: string }) {
+export function SheetClose({ onClick, className, raised }: { onClick: () => void; className?: string; raised?: boolean }) {
   return (
     <button
       onClick={onClick}
       aria-label="Close"
-      className={cn("flex size-9 items-center justify-center rounded-full text-muted transition hover:bg-surface-2 hover:text-fg", className)}
+      className={cn(
+        "flex items-center justify-center rounded-full transition",
+        // raised: a white round button with a soft shadow, for sitting on a picture or map.
+        raised ? "size-10 bg-surface text-fg shadow-soft hover:bg-surface-2" : "size-9 text-muted hover:bg-surface-2 hover:text-fg",
+        className,
+      )}
     >
       <X className="size-5" />
     </button>

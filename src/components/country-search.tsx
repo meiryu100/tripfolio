@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { Search } from "lucide-react";
 import { useId, useState } from "react";
 import { searchCountries } from "@/lib/countries";
 import type { Country, CountryStatus } from "@/lib/types";
@@ -34,7 +34,7 @@ export function CountrySearch({
 
   return (
     <div className={cn("relative", className)}>
-      <Sparkles aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ai" />
+      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4.5 size-[18px] -translate-y-1/2 text-muted" />
       <input
         role="combobox"
         aria-expanded={open && results.length > 0}
@@ -66,13 +66,13 @@ export function CountrySearch({
             setQ("");
           }
         }}
-        className="h-12 w-full rounded-2xl border border-border bg-surface pr-3 pl-10 text-base shadow-soft outline-none transition duration-200 placeholder:text-muted/80 focus:border-ai/60 focus:ring-4 focus:ring-ai/15"
+        className="h-13 w-full rounded-full border border-transparent bg-surface pr-4 pl-11.5 text-base shadow-card outline-none transition duration-200 placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/15 dark:border-border"
       />
       {open && results.length > 0 && (
         <ul
           id={listId}
           role="listbox"
-          className="animate-rise glass absolute top-full right-0 left-0 z-30 mt-2 overflow-hidden rounded-2xl border border-border p-1 shadow-float"
+          className="animate-rise absolute top-full right-0 left-0 z-30 mt-2 overflow-hidden rounded-3xl bg-surface p-1.5 shadow-float dark:border dark:border-border"
         >
           {results.map((c, i) => (
             <li
@@ -82,7 +82,7 @@ export function CountrySearch({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => pick(c)}
               onMouseEnter={() => setActive(i)}
-              className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm transition duration-150", i === active && "bg-ai-soft")}
+              className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 text-sm transition duration-150", i === active && "bg-brand-soft")}
             >
               <span className="text-xl">{c.flag}</span>
               <span className="min-w-0 flex-1 truncate">

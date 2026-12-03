@@ -17,7 +17,7 @@ export function MapSkeleton({ className }: { className?: string }) {
     <div
       role="status"
       aria-label="Loading map"
-      className={cn("relative aspect-[4/3] w-full animate-pulse overflow-hidden rounded-2xl border border-border bg-ocean sm:aspect-[16/9] lg:aspect-[2/1]", className)}
+      className={cn("relative aspect-[4/3] w-full animate-pulse overflow-hidden rounded-2xl bg-surface-2 sm:aspect-[16/9] lg:aspect-[2/1]", className)}
     >
       <div className="absolute inset-[12%] rounded-[40%] bg-land/50 blur-2xl" />
     </div>

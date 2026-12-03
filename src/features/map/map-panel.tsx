@@ -27,7 +27,7 @@ export function MapViewTabs({ username, className }: { username: string; classNa
     })),
   ];
   return (
-    <div role="tablist" aria-label="Map" className={cn("glass inline-flex gap-1 rounded-2xl border border-border p-1 shadow-card", className)}>
+    <div role="tablist" aria-label="Map" className={cn("inline-flex gap-1 rounded-full bg-surface p-1 shadow-card dark:border dark:border-border", className)}>
       {tabs.map((t) => {
         const active = view === t.id;
         return (
@@ -38,8 +38,8 @@ export function MapViewTabs({ username, className }: { username: string; classNa
             aria-label={t.meta ? `${t.label}, ${t.meta} visited` : t.label}
             onClick={() => setMapView(t.id)}
             className={cn(
-              "flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-all duration-300",
-              active ? "bg-gradient-to-r from-brand to-brand-2 text-brand-fg shadow-soft" : "text-muted hover:text-fg",
+              "flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-sm transition-all duration-300",
+              active ? "bg-brand-soft font-bold text-brand" : "font-semibold text-muted hover:text-fg",
             )}
           >
             {t.icon}
@@ -48,8 +48,8 @@ export function MapViewTabs({ username, className }: { username: string; classNa
             {t.meta && (
               <span
                 className={cn(
-                  "rounded-md px-1.5 py-0.5 text-[11px] tabular-nums",
-                  active ? "bg-white/20" : "hidden bg-surface-2 sm:inline",
+                  "rounded-full px-1.5 py-0.5 text-[11px] tabular-nums",
+                  active ? "bg-surface/70" : "hidden bg-surface-2 sm:inline",
                 )}
               >
                 {t.meta}
@@ -140,7 +140,7 @@ export function RegionPicker({ country, username, className }: { country: Region
         e.target.value = "";
       }}
       className={cn(
-        "h-12 rounded-2xl border border-border bg-surface px-4 text-base shadow-soft outline-none focus:border-ai/60 focus:ring-4 focus:ring-ai/15",
+        "h-12 rounded-full border border-border bg-surface px-4 text-base shadow-soft outline-none focus:border-brand focus:ring-4 focus:ring-brand/15",
         className,
       )}
     >

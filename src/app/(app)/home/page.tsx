@@ -42,7 +42,7 @@ export default function HomePage() {
             {/* Client-only page, so local time is safe here. */}
             {greeting()}, {me.firstName}
           </p>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
+          <h1 className="text-[34px] leading-[1.1] font-extrabold tracking-tight sm:text-5xl">
             Welcome back to <span className="text-gradient">your world</span>
           </h1>
         </div>
@@ -56,7 +56,7 @@ export default function HomePage() {
 
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Your stats">
         {map.isPending ? (
-          Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[84px]" />)
+          Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[92px] rounded-3xl" />)
         ) : (
           <>
             <Reveal index={0}>
@@ -81,15 +81,16 @@ export default function HomePage() {
         <FirstSteps statuses={map.data.statuses} trips={profile.data.counts.trips} following={profile.data.counts.following} />
       )}
 
-      <Reveal as="section" className="relative" aria-label="Your world map">
+      {/* Map card: the map sits in a white card, on a soft tile, like a postcard. */}
+      <Reveal as="section" className="relative rounded-[28px] bg-surface p-2.5 shadow-card sm:p-3 dark:border dark:border-border" aria-label="Your world map">
         <MapPanel
           username={me.username}
-          className="aspect-[4/3] w-full border border-border shadow-card sm:aspect-[16/9] lg:aspect-[2/1]"
+          className="aspect-[4/3] w-full sm:aspect-[16/9] lg:aspect-[2/1]"
         />
         {isEmpty && (
           // Below the map's World / USA / Canada / Australia tabs (top-left), which got too wide to share the top row.
-          <div className="pointer-events-none absolute inset-x-0 top-[4.5rem] hidden justify-center px-4 sm:flex">
-            <p className="glass rounded-full px-4 py-2 text-sm font-medium shadow-card">Tap any country to start building your world</p>
+          <div className="pointer-events-none absolute inset-x-0 top-[5rem] hidden justify-center px-4 sm:flex">
+            <p className="rounded-full bg-surface px-4 py-2 text-sm font-semibold shadow-card">Tap any country to start building your world</p>
           </div>
         )}
       </Reveal>
@@ -112,7 +113,7 @@ export default function HomePage() {
 
       <section className="mt-10" aria-labelledby="recent-trips">
         <div className="mb-3 flex items-center justify-between">
-          <h2 id="recent-trips" className="text-xl font-bold">
+          <h2 id="recent-trips" className="text-xl font-extrabold tracking-tight">
             Recent Trips
           </h2>
           <div className="flex items-center gap-1">
@@ -158,7 +159,7 @@ function TravelStatsSection({ stats, photos, username }: { stats: TravelStats; p
   const usStates = countVisitedRegions(regions.data?.statuses ?? {}, "US");
   return (
     <Reveal as="section" className="mt-10" aria-labelledby="travel-stats">
-      <h2 id="travel-stats" className="mb-3 text-xl font-bold">
+      <h2 id="travel-stats" className="mb-3 text-xl font-extrabold tracking-tight">
         My Travel Stats
       </h2>
       <div className="grid gap-4 lg:grid-cols-3">
@@ -189,7 +190,7 @@ function FriendsActivity() {
   return (
     <Reveal as="section" className="mt-10" aria-labelledby="friends-activity">
       <div className="mb-3 flex items-center justify-between">
-        <h2 id="friends-activity" className="text-xl font-bold">
+        <h2 id="friends-activity" className="text-xl font-extrabold tracking-tight">
           From people you follow
         </h2>
         <Link href="/friends" className={buttonClass("ghost", "sm")}>
@@ -222,12 +223,12 @@ function FirstSteps({ statuses, trips, following }: { statuses: Record<string, C
   return (
     <Reveal as="section" className="mb-5 grid gap-4 lg:grid-cols-2" aria-label="Your next steps">
       {needsTrip && (
-        <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-surface p-5 shadow-card">
+        <div className="flex flex-col justify-between gap-4 rounded-[28px] bg-surface p-5 shadow-card dark:border dark:border-border">
           <div>
             <p className="flex items-center gap-2 text-sm font-medium text-brand">
               <Camera className="size-4" /> Your first trip
             </p>
-            <h2 className="mt-1 text-xl font-bold tracking-tight">
+            <h2 className="mt-1 text-xl font-extrabold tracking-tight">
               {country ? (
                 <>
                   Add your trip to {country.flag} {country.name}
@@ -268,8 +269,8 @@ function InsightCard({ statuses, explored, username }: { statuses: Record<string
   if (insight.total === 0) return null;
   const { top, next } = insight;
   return (
-    <section aria-label="Insight" className="context-card animate-rise mb-5 flex items-center gap-x-3 gap-y-3 rounded-r-2xl px-4 py-3.5 sm:flex-wrap sm:gap-x-4">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface text-ai shadow-soft" aria-hidden>
+    <section aria-label="Insight" className="context-card animate-rise mb-5 flex items-center gap-x-3 gap-y-3 rounded-3xl px-4 py-3.5 sm:flex-wrap sm:gap-x-4">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-brand shadow-soft" aria-hidden>
         <Sparkles className="size-4.5" />
       </span>
       <p className="min-w-0 flex-1 text-sm leading-relaxed">
@@ -294,7 +295,7 @@ function InsightCard({ statuses, explored, username }: { statuses: Record<string
       {next && (
         <button
           onClick={() => openCountry(next.code, username)}
-          className="min-h-11 w-min shrink-0 rounded-xl px-2 text-center text-xs leading-tight font-semibold text-ai transition duration-200 hover:bg-surface sm:w-auto sm:px-3 sm:text-sm"
+          className="min-h-11 w-min shrink-0 rounded-full px-2 text-center text-xs leading-tight font-bold text-brand transition duration-200 hover:bg-surface sm:w-auto sm:px-4 sm:text-sm"
         >
           Open {next.name}
         </button>

@@ -172,7 +172,7 @@ export function RegionMap({
 
       {hover && (
         <div
-          className="glass pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+10px)] rounded-lg border border-border px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-fg shadow-float"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+10px)] rounded-full bg-surface px-3 py-1.5 text-xs font-bold whitespace-nowrap text-fg shadow-float"
           style={{ left: hover.x, top: hover.y }}
         >
           {getRegion(hover.code)?.name}

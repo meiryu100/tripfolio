@@ -15,7 +15,7 @@ export function YearRecapCard({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/year"
-      className={`bg-aurora group flex items-center gap-3 rounded-2xl px-5 py-4 text-white shadow-float transition hover:brightness-105 ${className}`}
+      className={`group flex items-center gap-3 rounded-[28px] bg-brand px-5 py-4 text-brand-fg shadow-glow transition hover:brightness-105 ${className}`}
     >
       <Sparkles className="size-6 shrink-0" aria-hidden />
       <span className="min-w-0 flex-1">

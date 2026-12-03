@@ -48,7 +48,7 @@ const TINT: Record<CountryStatus, string> = {
 };
 
 const hoverClass =
-  "cursor-pointer hover:brightness-95 hover:[filter:drop-shadow(0_0_4px_color-mix(in_oklab,var(--brand-bright)_40%,transparent))] dark:hover:brightness-125";
+  "cursor-pointer hover:brightness-95 hover:[filter:drop-shadow(0_0_4px_color-mix(in_oklab,var(--brand)_35%,transparent))] dark:hover:brightness-125";
 
 const Shapes = memo(function Shapes({
   statuses,
@@ -152,7 +152,7 @@ export function WorldMap({
   const codeFrom = (target: EventTarget) => (target as Element).getAttribute?.("data-code");
 
   return (
-    <div ref={wrap} className={cn("relative overflow-hidden rounded-2xl bg-ocean bg-[radial-gradient(ellipse_at_center,color-mix(in_oklab,var(--brand-bright)_6%,transparent),transparent_70%)]", className)}>
+    <div ref={wrap} className={cn("relative overflow-hidden rounded-2xl bg-surface-2", className)}>
       <svg
         ref={svg}
         viewBox={`0 0 ${W} ${H}`}
@@ -188,7 +188,7 @@ export function WorldMap({
 
       {hover && (
         <div
-          className="glass pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+10px)] rounded-lg border border-border px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-fg shadow-float"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+10px)] rounded-full bg-surface px-3 py-1.5 text-xs font-bold whitespace-nowrap text-fg shadow-float"
           style={{ left: hover.x, top: hover.y }}
         >
           {isRegion(hover.code) ? (
