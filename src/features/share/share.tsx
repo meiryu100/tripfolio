@@ -191,7 +191,7 @@ export function InviteCard({ username, className }: { username: string; classNam
   return (
     <section className={cn("rounded-2xl border border-border bg-surface p-5 shadow-card", className)} aria-labelledby="invite-title">
       <div className="flex items-start gap-3">
-        <span className="bg-aurora flex size-11 shrink-0 items-center justify-center rounded-xl text-white shadow-glow" aria-hidden>
+        <span className="bg-aurora flex size-11 shrink-0 items-center justify-center rounded-xl text-brand-fg shadow-glow" aria-hidden>
           <UserPlus className="size-5" />
         </span>
         <div className="min-w-0">

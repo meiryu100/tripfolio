@@ -76,7 +76,7 @@ export default function YearInTravelPage() {
         </div>
       ) : (
         <div className="grid gap-4">
-          <Reveal className="bg-aurora relative overflow-hidden rounded-3xl p-8 text-white shadow-float">
+          <Reveal className="bg-aurora relative overflow-hidden rounded-3xl p-8 text-brand-fg shadow-float">
             <p className="text-sm font-semibold tracking-wide uppercase opacity-90">{YEAR}</p>
             <p className="mt-2 text-6xl font-bold tracking-tight tabular-nums">
               <CountUp value={recap.countries.length} />

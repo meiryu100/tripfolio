@@ -67,14 +67,14 @@ export default async function SharedMapPage({ searchParams }: Props) {
           <PublicMap statuses={statuses} regionStatuses={regionStatuses} />
         </div>
 
-        <section className="bg-aurora mt-12 rounded-3xl p-8 text-center text-white shadow-glow sm:p-12">
+        <section className="bg-aurora mt-12 rounded-3xl p-8 text-center text-brand-fg shadow-glow sm:p-12">
           <h2 className="text-2xl font-bold sm:text-3xl">Map your own world</h2>
-          <p className="mx-auto mt-2 max-w-lg text-white/90">Tap the countries you&apos;ve been to and see how much of the world you&apos;ve covered. It takes a minute, and it&apos;s free.</p>
+          <p className="mx-auto mt-2 max-w-lg text-brand-fg/90">Tap the countries you&apos;ve been to and see how much of the world you&apos;ve covered. It takes a minute, and it&apos;s free.</p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
             <Link href="/countries-visited-map" className={buttonClass("secondary", "lg", "min-w-48")}>
               Make your own map — free
             </Link>
-            <SaveMapLink statuses={statuses} regionStatuses={regionStatuses} className={buttonClass("ghost", "lg", "text-white hover:text-white")}>
+            <SaveMapLink statuses={statuses} regionStatuses={regionStatuses} className={buttonClass("ghost", "lg", "text-brand-fg! hover:bg-brand-fg/15!")}>
               Save this map
             </SaveMapLink>
           </div>
