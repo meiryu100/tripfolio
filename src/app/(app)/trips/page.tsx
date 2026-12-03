@@ -83,7 +83,7 @@ export default function TripsPage() {
                 onClick={() => setFilter(f.id)}
                 className={cn(
                   "h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition duration-200",
-                  filter === f.id ? "bg-brand text-brand-fg shadow-soft" : "border border-border bg-surface text-muted shadow-soft hover:text-fg",
+                  filter === f.id ? "bg-brand font-bold text-brand-fg shadow-soft" : "bg-surface text-muted shadow-soft hover:text-fg dark:border dark:border-border",
                 )}
               >
                 {f.label}
@@ -97,12 +97,12 @@ export default function TripsPage() {
                 const c = getCountry(code);
                 return (
                   <section key={code}>
-                    <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
+                    <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold tracking-tight">
                       <span className="text-2xl" aria-hidden>
                         {c?.flag}
                       </span>{" "}
                       {c?.name}
-                      <span className="text-sm font-normal text-muted">· {plural(list.length, "trip")}</span>
+                      <span className="text-sm font-medium text-muted">· {plural(list.length, "trip")}</span>
                     </h2>
                     <TripGrid trips={list} />
                   </section>

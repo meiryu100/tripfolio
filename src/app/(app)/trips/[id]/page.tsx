@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Pencil, X } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Images, MapPin, Pencil, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -15,7 +15,7 @@ import { ApiError } from "@/lib/api-client";
 import { getCountry } from "@/lib/countries";
 import type { Photo as PhotoType } from "@/lib/types";
 import { openTripEditor, useUI } from "@/lib/ui";
-import { formatDateRange, plural } from "@/lib/utils";
+import { cn, formatDateRange, plural } from "@/lib/utils";
 
 export default function TripDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -31,10 +31,10 @@ export default function TripDetailsPage() {
   if (isPending) {
     return (
       <Page>
-        <Skeleton className="mb-4 h-6 w-24" />
-        <Skeleton className="aspect-[16/9] w-full rounded-3xl" />
+        <Skeleton className="-mx-4 -mt-5 aspect-[5/4] rounded-none sm:mx-0 sm:mt-0 sm:aspect-[16/9] sm:rounded-[32px]" />
         <Skeleton className="mt-6 h-9 w-2/3" />
         <Skeleton className="mt-3 h-5 w-1/2" />
+        <Skeleton className="mt-5 h-20 rounded-[22px]" />
       </Page>
     );
   }
@@ -57,87 +57,133 @@ export default function TripDetailsPage() {
   // Photo credits (e.g. "📷 Photos via Wikimedia Commons: …") are shown as a caption, not as part of the story.
   const [story, credit] = splitCredit(trip.description);
 
+  // The stat row shows the short dates; the full ones are its tooltip and screen-reader text.
+  const stats: { icon: LucideIcon; label: string; value: string; full?: string }[] = [
+    ...(trip.startDate ? [{ icon: CalendarDays, label: "Dates", value: formatDateRange(trip.startDate, trip.endDate) ?? "", full: dates ?? undefined }] : []),
+    ...(trip.cities.length ? [{ icon: MapPin, label: "Cities", value: String(trip.cities.length) }] : []),
+    { icon: Images, label: "Photos", value: String(photos.length) },
+  ];
+
   return (
-    <Page back={<BackLink fallback={isMine ? "/trips" : `/u/${trip.author?.username ?? ""}`} label={c?.name ?? "Back"} />}>
-      <div className="overflow-hidden rounded-3xl border border-border shadow-card">
+    <Page>
+      {/* Cover: full-bleed on phones with the page sliding over it as a rounded sheet; a rounded card from tablets up. */}
+      <div className="relative -mx-4 -mt-5 sm:mx-0 sm:mt-0">
         <button
-          className="block w-full"
+          className="block w-full overflow-hidden sm:rounded-[32px] sm:shadow-card"
           onClick={() => photos.length && setLightbox(0)}
           aria-label={photos.length ? "Open cover photo" : undefined}
           disabled={!photos.length}
         >
-          <TripCover photo={trip.cover} size="full" eager flag={c?.flag ?? "🌍"} className="aspect-[16/9] w-full [&>span]:text-8xl" />
+          <TripCover photo={trip.cover} size="full" eager flag={c?.flag ?? "🌍"} className="aspect-[5/4] w-full sm:aspect-[16/9] [&>span]:text-8xl" />
         </button>
-      </div>
-
-      <div className="mt-6 flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <Link href={`/explore/${trip.countryCode.toLowerCase()}`} className="mb-1 inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-fg">
-            <span className="text-lg leading-none" aria-hidden>
-              {c?.flag}
-            </span>{" "}
-            {c?.name}
-          </Link>
-          <h1 className="text-3xl font-bold tracking-tight break-words sm:text-4xl">{trip.title || c?.name}</h1>
-          {dates && (
-            <p className="mt-2 flex items-center gap-1.5 text-muted">
-              <CalendarDays className="size-4" aria-hidden /> {dates}
-            </p>
-          )}
-          {trip.cities.length > 0 && (
-            <p className="mt-1 flex items-center gap-1.5 text-muted">
-              <MapPin className="size-4 shrink-0" aria-hidden /> <span className="min-w-0 break-words">{trip.cities.join(" → ")}</span>
-            </p>
-          )}
+        <div className="absolute top-3 left-4 max-w-[calc(100%-2rem)] sm:top-4 sm:left-4">
+          <BackLink overlay fallback={isMine ? "/trips" : `/u/${trip.author?.username ?? ""}`} label={c?.name ?? "Back"} />
         </div>
-        {isMine && (
-          <Button variant="secondary" onClick={() => openTripEditor({ tripId: trip.id })} className="hidden sm:inline-flex">
-            <Pencil className="size-4" /> Edit Trip
-          </Button>
-        )}
       </div>
 
-      {!isMine && trip.author && (
-        <Link href={`/u/${trip.author.username}`} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-surface-2 py-1 pr-4 pl-1 text-sm font-medium">
-          <Avatar user={trip.author} size={32} /> {trip.author.firstName} {trip.author.lastName}
-        </Link>
-      )}
-
-      {story && (
-        <blockquote className="context-card mt-6 rounded-r-2xl px-5 py-4 text-lg leading-relaxed break-words whitespace-pre-line">
-          “{story}”
-        </blockquote>
-      )}
-
-      <section className="mt-8" aria-labelledby="gallery">
-        <h2 id="gallery" className="mb-3 text-xl font-bold">
-          Photos <span className="text-sm font-normal text-muted">· {plural(photos.length, "photo")}</span>
-        </h2>
-        {photos.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border px-6 py-8 text-center text-sm text-muted">
-            No photos yet.
-            {isMine && (
-              <button className="ml-1 font-semibold text-brand hover:underline" onClick={() => openTripEditor({ tripId: trip.id })}>
-                Add some
-              </button>
+      <div className="relative -mx-4 -mt-8 rounded-t-[32px] bg-bg px-4 pt-6 sm:mx-0 sm:mt-6 sm:rounded-none sm:bg-transparent sm:px-0 sm:pt-0">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <Link
+              href={`/explore/${trip.countryCode.toLowerCase()}`}
+              className="mb-2 inline-flex min-h-9 items-center gap-2 rounded-full bg-surface px-3 text-sm font-bold text-fg shadow-soft hover:text-brand"
+            >
+              <span className="text-lg leading-none" aria-hidden>
+                {c?.flag}
+              </span>{" "}
+              {c?.name}
+            </Link>
+            <h1 className="text-[28px] leading-tight font-extrabold tracking-tight break-words sm:text-4xl">{trip.title || c?.name}</h1>
+            {trip.cities.length > 0 && (
+              <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
+                <MapPin className="size-4 shrink-0" aria-hidden /> <span className="min-w-0 break-words">{trip.cities.join(" → ")}</span>
+              </p>
             )}
           </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {photos.map((p, i) => (
-              <button key={p.id} onClick={() => setLightbox(i)} className="overflow-hidden rounded-xl" aria-label={`Open photo ${i + 1} of ${photos.length}`}>
-                <Photo photo={p} className="aspect-square w-full transition duration-300 hover:scale-[1.03]" />
-              </button>
-            ))}
-          </div>
+          {isMine && (
+            // Wrapped: a "hidden" class on the button itself loses to the button's own inline-flex.
+            <div className="hidden shrink-0 sm:block">
+              <Button variant="secondary" onClick={() => openTripEditor({ tripId: trip.id })}>
+                <Pencil className="size-4" /> Edit Trip
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {/* Stat row */}
+        <dl className={cn("mt-5 grid gap-2 rounded-[22px] bg-surface px-5 py-4 shadow-card dark:border dark:border-border", stats.length === 3 ? "grid-cols-[1.7fr_1fr_1fr]" : stats.length === 2 ? "grid-cols-[1.7fr_1fr]" : "grid-cols-1")}>
+          {stats.map(({ icon: Icon, label, value, full }) => (
+            <div key={label} className="min-w-0">
+              <dt className="flex items-center gap-1 text-xs text-muted">
+                <Icon className="size-3.5 shrink-0" aria-hidden /> {label}
+              </dt>
+              <dd className="mt-0.5 text-lg leading-snug font-extrabold tracking-tight tabular-nums" title={full ?? value}>
+                {full ? (
+                  <>
+                    <span aria-hidden>{value}</span>
+                    <span className="sr-only">{full}</span>
+                  </>
+                ) : (
+                  value
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        {!isMine && trip.author && (
+          <Link href={`/u/${trip.author.username}`} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-surface py-1 pr-4 pl-1 text-sm font-semibold shadow-soft">
+            <Avatar user={trip.author} size={32} /> {trip.author.firstName} {trip.author.lastName}
+          </Link>
         )}
-        {credit && <p className="mt-3 text-xs text-muted">{credit}</p>}
-      </section>
+
+        {story && (
+          <blockquote className="mt-5 rounded-[22px] bg-surface px-5 py-4 leading-relaxed break-words whitespace-pre-line text-fg shadow-card dark:border dark:border-border">
+            “{story}”
+          </blockquote>
+        )}
+
+        <section className="mt-7" aria-labelledby="gallery">
+          <h2 id="gallery" className="mb-3 text-[17px] font-extrabold tracking-tight">
+            Photos <span className="text-sm font-medium text-muted">· {plural(photos.length, "photo")}</span>
+          </h2>
+          {photos.length === 0 ? (
+            <div className="rounded-[22px] border border-dashed border-border bg-surface/60 px-6 py-8 text-center text-sm text-muted">
+              No photos yet.
+              {isMine && (
+                <button className="ml-1 font-bold text-brand hover:underline" onClick={() => openTripEditor({ tripId: trip.id })}>
+                  Add some
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {photos.map((p, i) => (
+                <button key={p.id} onClick={() => setLightbox(i)} className="overflow-hidden rounded-2xl" aria-label={`Open photo ${i + 1} of ${photos.length}`}>
+                  <Photo photo={p} className="aspect-square w-full transition duration-300 hover:scale-[1.03]" />
+                </button>
+              ))}
+            </div>
+          )}
+          {credit && <p className="mt-3 text-xs text-muted">{credit}</p>}
+        </section>
+      </div>
 
       {isMine && (
-        <Button variant="secondary" size="lg" className="mt-8 w-full sm:hidden" onClick={() => openTripEditor({ tripId: trip.id })}>
-          <Pencil className="size-4" /> Edit Trip
-        </Button>
+        <>
+          {/* Phones: the main action floats as a pill above the tab bar. */}
+          <div className="h-16 sm:hidden" aria-hidden />
+          {/* Portaled: the page's entrance animation (a transform) would otherwise pin "fixed" to the page, not the screen. */}
+          {typeof document !== "undefined" &&
+            createPortal(
+            <div className="fixed inset-x-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 sm:hidden">
+              <Button size="lg" className="w-full shadow-glow" onClick={() => openTripEditor({ tripId: trip.id })}>
+                <Pencil className="size-4" /> Edit Trip
+              </Button>
+            </div>,
+            document.body,
+          )}
+        </>
       )}
 
       {lightbox !== null && <Lightbox photos={photos} index={lightbox} onIndex={setLightbox} onClose={() => setLightbox(null)} />}
