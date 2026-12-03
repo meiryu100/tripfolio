@@ -1,17 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Outfit, Work_Sans } from "next/font/google";
+import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteAnalytics } from "@/components/analytics";
 import { Providers } from "@/components/providers";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
-// "Geometric Modern" pairing: Outfit headings, Work Sans body.
-const heading = Outfit({
-  variable: "--font-heading-face",
-  subsets: ["latin"],
-});
-
-const body = Work_Sans({
+// "Sky" look: Plus Jakarta Sans for everything (headings set heavier, tighter).
+const jakarta = Plus_Jakarta_Sans({
   variable: "--font-body",
   subsets: ["latin"],
 });
@@ -37,8 +32,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f0f9ff" },
-    { media: "(prefers-color-scheme: dark)", color: "#050b18" },
+    { media: "(prefers-color-scheme: light)", color: "#dcebff" },
+    { media: "(prefers-color-scheme: dark)", color: "#13284a" },
   ],
 };
 
@@ -53,19 +48,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // Lets Next.js turn off smooth scrolling during route changes (pages jump to top instantly).
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${heading.variable} ${body.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full flex flex-col">
-        {/* Aurora: slow, blurred color fields behind every page. Decorative only. */}
-        <div className="aurora" aria-hidden>
-          <span />
-          <span />
-          <span />
-          <span />
-        </div>
         <Providers>{children}</Providers>
         <SiteAnalytics />
       </body>

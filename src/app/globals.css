@@ -3,97 +3,88 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Theme: Travel & Tourism — sky blue + adventure orange + vibrant destination
- * colors, styled as Aurora UI (flowing northern-lights gradients) with
- * Motion-Driven interactions (scroll reveals, staggered entrances, parallax).
- * Text/background pairs are chosen for ≥ 4.5:1 contrast; the bright sky
- * (#0EA5E9) is used for gradients and accents, never behind small text.
+ * Theme: "Sky" — calm pastel travel look (chosen 2026-12-02). Soft sky-blue
+ * page wash, white cards with a soft blue shadow, one solid primary blue,
+ * green = visited, orange = want to visit. Text/background pairs keep
+ * >= 4.5:1 contrast; the map fills are for large areas only, never text.
  */
 :root {
-  --bg: #f0f9ff;
+  --bg-top: #dcebff;
+  --bg: #f8fbff;
   --surface: #ffffff;
-  --surface-2: #e8f2f8;
-  --border: #cfe6f5;
-  --fg: #0c4a6e;
-  --muted: #475569;
-  --brand: #0369a1;
+  --surface-2: #f1f6fd;
+  --border: #e3ecf7;
+  --fg: #11233f;
+  --muted: #56677e;
+  --brand: #1e6be6;
   --brand-fg: #ffffff;
-  --brand-soft: #e0f2fe;
-  --brand-bright: #0ea5e9;
-  /* Second stop of the primary gradient (white text passes on both stops). */
-  --brand-2: #4f46e5;
-  /* Aurora accent (violet) — used for AI/insight touches and gradients. */
-  --ai: #7c3aed;
-  --ai-soft: #f3efff;
-  --sun: #ea580c;
-  --visited: #047857;
-  --visited-soft: #d1fae5;
-  --wishlist: #c2410c;
-  --wishlist-soft: #ffedd5;
-  /* Map fills (large areas, no text on them): vivid destination colors. */
-  --visited-fill: #10b981;
-  --wishlist-fill: #f97316;
-  --photo-stroke: #7c3aed;
-  --land: #d6e6f2;
-  --ocean: #f5fbff;
-  --danger: #dc2626;
+  --brand-soft: #e5efff;
+  /* Primary as text: a shade darker so it passes on white and on brand-soft. */
+  --brand-text: #1a5bc4;
+  --brand-bright: #1e6be6;
+  /* Kept for older class names; equals the primary so nothing turns into a gradient. */
+  --brand-2: #1e6be6;
+  /* The old violet "AI" accent now follows the primary blue. */
+  --ai: #1a5bc4;
+  --ai-soft: #e5efff;
+  --sun: #c25a14;
+  --visited: #17724f;
+  --visited-soft: #ddf4ea;
+  --wishlist: #a34b15;
+  --wishlist-soft: #ffebdc;
+  /* Map fills (large areas, no text on them). */
+  --visited-fill: #3db58a;
+  --wishlist-fill: #ffa86b;
+  --photo-stroke: #1e6be6;
+  --land: #dce8f5;
+  --ocean: #f8fbff;
+  --danger: #d0342c;
   --on-status: #ffffff;
 
-  /* Aurora layer colors */
-  --aurora-1: #38bdf8;
-  --aurora-2: #a78bfa;
-  --aurora-3: #f472b6;
-  --aurora-4: #fdba74;
-  --aurora-opacity: 0.38;
-
-  --shadow-sm: 0 1px 2px rgb(12 74 110 / 0.06), 0 1px 1px rgb(12 74 110 / 0.04);
-  --shadow: 0 1px 2px rgb(12 74 110 / 0.05), 0 6px 16px -4px rgb(12 74 110 / 0.1), 0 18px 40px -16px rgb(12 74 110 / 0.16);
-  --shadow-lg: 0 4px 10px rgb(12 74 110 / 0.06), 0 24px 56px -12px rgb(12 74 110 / 0.24);
-  --highlight: inset 0 1px 0 rgb(255 255 255 / 0.85);
-  --pressed: inset 0 2px 4px rgb(12 74 110 / 0.12);
-  --glow: 0 0 0 1px rgb(14 165 233 / 0.15), 0 10px 30px -10px rgb(14 165 233 / 0.45);
+  --shadow-sm: 0 4px 14px -8px rgb(30 80 150 / 0.22);
+  --shadow: 0 12px 32px -14px rgb(30 80 150 / 0.28);
+  --shadow-lg: 0 20px 48px -16px rgb(30 80 150 / 0.34);
+  --highlight: 0 0 #0000;
+  --pressed: inset 0 2px 4px rgb(30 80 150 / 0.12);
+  --glow: 0 14px 32px -12px rgb(30 107 230 / 0.42);
 }
 
+/* Night sky: deep navy wash, slate-blue cards, the same soft pastel accents. */
 .dark {
-  --bg: #050b18;
-  --surface: #0b1426;
-  --surface-2: #12203a;
-  --border: #1e2e4a;
-  --fg: #e6f1ff;
-  --muted: #9fb0c8;
-  --brand: #38bdf8;
-  --brand-fg: #04121f;
-  --brand-soft: #0c2541;
-  --brand-bright: #38bdf8;
-  --brand-2: #a78bfa;
-  --ai: #c4b5fd;
-  --ai-soft: #1b1838;
-  --sun: #fb923c;
-  --visited: #34d399;
-  --visited-soft: #062e24;
-  --wishlist: #fb923c;
-  --wishlist-soft: #33190a;
-  --visited-fill: #10b981;
-  --wishlist-fill: #f97316;
-  --photo-stroke: #c4b5fd;
-  --land: #1b2a44;
-  --ocean: #08111f;
-  --danger: #f87171;
-  --on-status: #022c22;
+  --bg-top: #13284a;
+  --bg: #0b1528;
+  --surface: #13213a;
+  --surface-2: #1a2b48;
+  --border: #243756;
+  --fg: #e8f0fb;
+  --muted: #9fb1cb;
+  --brand: #78a9ff;
+  --brand-fg: #0a1a33;
+  --brand-soft: #1c3460;
+  --brand-text: #9cc0ff;
+  --brand-bright: #78a9ff;
+  --brand-2: #78a9ff;
+  --ai: #9cc0ff;
+  --ai-soft: #1c3460;
+  --sun: #ffb37f;
+  --visited: #6fd8ad;
+  --visited-soft: #143a31;
+  --wishlist: #ffb88a;
+  --wishlist-soft: #3d2718;
+  --visited-fill: #36a67e;
+  --wishlist-fill: #f2995e;
+  --photo-stroke: #9cc0ff;
+  --land: #22344f;
+  --ocean: #0e1a30;
+  --danger: #ff8a80;
+  --on-status: #0a1a33;
 
-  /* Night sky: real northern-lights greens, cyans and violets. */
-  --aurora-1: #22d3ee;
-  --aurora-2: #34d399;
-  --aurora-3: #8b5cf6;
-  --aurora-4: #ec4899;
-  --aurora-opacity: 0.32;
-
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 28px -10px rgb(0 0 0 / 0.6);
-  --shadow-lg: 0 4px 10px rgb(0 0 0 / 0.4), 0 24px 56px -12px rgb(0 0 0 / 0.7);
-  --highlight: inset 0 1px 0 rgb(255 255 255 / 0.05);
-  --pressed: inset 0 2px 4px rgb(0 0 0 / 0.45);
-  --glow: 0 0 0 1px rgb(56 189 248 / 0.25), 0 10px 34px -10px rgb(56 189 248 / 0.5);
+  --shadow-sm: 0 4px 14px -8px rgb(0 0 0 / 0.5);
+  --shadow: 0 12px 32px -14px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 20px 48px -16px rgb(0 0 0 / 0.7);
+  --highlight: 0 0 #0000;
+  --pressed: inset 0 2px 4px rgb(0 0 0 / 0.4);
+  --glow: 0 14px 32px -12px rgb(120 169 255 / 0.35);
 }
 
 @theme inline {
@@ -106,6 +97,7 @@
   --color-brand: var(--brand);
   --color-brand-fg: var(--brand-fg);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
   --color-brand-bright: var(--brand-bright);
   --color-brand-2: var(--brand-2);
   --color-ai: var(--ai);
@@ -127,13 +119,13 @@
   --shadow-pressed: var(--pressed);
   --shadow-glow: var(--glow);
   --font-sans: var(--font-body);
-  --font-heading: var(--font-heading-face);
+  --font-heading: var(--font-body);
   --font-mono: var(--font-geist-mono);
 
-  /* Friendly, rounded travel-app radii. */
-  --radius-lg: 10px;
-  --radius-xl: 14px;
-  --radius-2xl: 18px;
+  /* Soft, generous radii: cards sit at 24–28px, buttons are pills. */
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 22px;
   --radius-3xl: 28px;
 }
 
@@ -146,7 +138,8 @@ html.dark {
 }
 
 body {
-  background: var(--bg);
+  /* Sky wash at the top of every page fading into the near-white page color. */
+  background: linear-gradient(180deg, var(--bg-top) 0, var(--bg) 500px) no-repeat, var(--bg);
   color: var(--fg);
   font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   font-size: 16px;
@@ -157,8 +150,9 @@ body {
 }
 
 h1, h2, h3 {
-  font-family: var(--font-heading-face), var(--font-body), ui-sans-serif, sans-serif;
-  letter-spacing: -0.02em;
+  font-family: var(--font-body), ui-sans-serif, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -190,96 +184,26 @@ h1, h2, h3 {
   outline-offset: 2px;
 }
 
-/* ─── Aurora background ─────────────────────────────────────────────────── */
+/* ─── Sky surfaces ──────────────────────────────────────────────────────── */
 
-/* A fixed layer of large blurred color fields that slowly drift (8–12s loops). */
-.aurora {
-  position: fixed;
-  inset: -20vmax;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-  opacity: var(--aurora-opacity);
-  filter: blur(70px) saturate(1.2);
-}
-.aurora > span {
-  position: absolute;
-  width: 55vmax;
-  height: 55vmax;
-  border-radius: 9999px;
-  mix-blend-mode: normal;
-  will-change: transform;
-}
-.aurora > span:nth-child(1) { background: radial-gradient(closest-side, var(--aurora-1), transparent); top: 0; left: 5%; animation: aurora-a 11s ease-in-out infinite alternate; }
-.aurora > span:nth-child(2) { background: radial-gradient(closest-side, var(--aurora-2), transparent); top: 10%; right: 0; animation: aurora-b 12s ease-in-out infinite alternate; }
-.aurora > span:nth-child(3) { background: radial-gradient(closest-side, var(--aurora-3), transparent); bottom: 0; left: 30%; animation: aurora-c 10s ease-in-out infinite alternate; }
-.aurora > span:nth-child(4) { background: radial-gradient(closest-side, var(--aurora-4), transparent); bottom: 10%; left: -5%; width: 40vmax; height: 40vmax; animation: aurora-b 9s ease-in-out infinite alternate-reverse; }
+/* Primary text color (darker than the button blue so small text stays readable). */
+.text-brand { color: var(--brand-text); }
 
-@keyframes aurora-a {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(12vmax, 6vmax, 0) scale(1.15); }
-}
-@keyframes aurora-b {
-  from { transform: translate3d(0, 0, 0) scale(1.1); }
-  to { transform: translate3d(-10vmax, 8vmax, 0) scale(0.95); }
-}
-@keyframes aurora-c {
-  from { transform: translate3d(0, 0, 0) rotate(0deg); }
-  to { transform: translate3d(6vmax, -10vmax, 0) rotate(25deg); }
-}
+/* Former aurora helpers, kept as class names so every page picks up the calm look. */
+.text-gradient { color: var(--brand-text); }
+.bg-aurora { background: var(--brand); }
+.aurora-border { position: relative; }
 
-/* Animated aurora gradient (for text, borders, buttons). */
-.text-gradient {
-  background: linear-gradient(100deg, var(--brand-bright), var(--ai), #ec4899, var(--sun), var(--brand-bright));
-  background-size: 300% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: aurora-flow 10s linear infinite;
-}
-.bg-aurora {
-  background: linear-gradient(120deg, #0ea5e9, #6366f1, #ec4899, #f97316, #0ea5e9);
-  background-size: 300% 300%;
-  animation: aurora-flow 12s ease-in-out infinite;
-}
-@keyframes aurora-flow {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-/* Gradient hairline border for highlighted cards. */
-.aurora-border {
-  position: relative;
-  isolation: isolate;
-}
-.aurora-border::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1.5px;
-  border-radius: inherit;
-  background: linear-gradient(120deg, var(--brand-bright), var(--ai), #ec4899, var(--sun));
-  background-size: 300% 300%;
-  animation: aurora-flow 10s ease-in-out infinite;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  z-index: -1;
-}
-
-/* Glass surface for floating chrome (nav, map controls, overlays). */
+/* Floating chrome (nav, map controls, overlays): solid surface, light blur behind. */
 .glass {
-  background: color-mix(in oklab, var(--surface) 72%, transparent);
-  backdrop-filter: blur(18px) saturate(1.6);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  background: color-mix(in oklab, var(--surface) 94%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
-/* Insight "context card": aurora-tinted surface with an accent rule. */
+/* Insight "context card": a soft primary tint. */
 .context-card {
-  border-left: 3px solid var(--ai);
-  background: linear-gradient(100deg, var(--ai-soft), color-mix(in oklab, var(--brand-soft) 70%, transparent));
+  background: var(--brand-soft);
 }
 
 /* ─── Motion-Driven ─────────────────────────────────────────────────────── */
@@ -344,28 +268,8 @@ h1, h2, h3 {
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
 }
 .lift:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg), var(--glow);
-}
-
-/* Light sweep across primary buttons on hover. */
-.shine {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-.shine::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
-  transform: translateX(-120%);
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
-  z-index: 1;
-}
-.shine:hover::after {
-  transform: translateX(120%);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
 }
 
 /* AI-Native typing indicator (3-dot pulse) */
@@ -383,7 +287,7 @@ h1, h2, h3 {
 /* A country that just changed status glows briefly. */
 @keyframes country-pulse {
   0% { filter: brightness(1.4) drop-shadow(0 0 0 transparent); }
-  40% { filter: brightness(1.15) drop-shadow(0 0 8px color-mix(in oklab, var(--brand-bright) 75%, transparent)); }
+  40% { filter: brightness(1.12) drop-shadow(0 0 6px color-mix(in oklab, var(--brand) 55%, transparent)); }
   100% { filter: none; }
 }
 .country-pulse { animation: country-pulse 0.9s ease-out; }
@@ -407,5 +311,4 @@ h1, h2, h3 {
     transition-delay: 0s !important;
   }
   .js .reveal { opacity: 1; transform: none; }
-  .aurora > span { animation: none; }
 }

@@ -377,7 +377,7 @@ function Bubble({
                 : cn(
                     "rounded-[22px] px-4 py-2",
                     mine
-                      ? "bg-gradient-to-br from-brand-bright via-brand-2 to-ai text-white shadow-soft"
+                      ? "bg-brand text-brand-fg shadow-soft"
                       : "bg-surface-2 text-fg",
                     mine ? [!first && "rounded-tr-md", !last && "rounded-br-md"] : [!first && "rounded-tl-md", !last && "rounded-bl-md"],
                   ),

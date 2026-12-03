@@ -20,9 +20,9 @@ export function TripCard({ trip, showAuthor }: { trip: Trip; showAuthor?: boolea
   return (
     <Link
       href={`/trips/${trip.id}`}
-      className="lift group block overflow-hidden rounded-3xl border border-border bg-surface shadow-card"
+      className="lift group block rounded-3xl bg-surface p-2 shadow-card dark:border dark:border-border"
     >
-      <div className="relative overflow-hidden">
+      <div className="relative overflow-hidden rounded-[20px]">
         <TripCover
           photo={trip.cover}
           flag={c?.flag ?? "🌍"}
@@ -36,8 +36,8 @@ export function TripCard({ trip, showAuthor }: { trip: Trip; showAuthor?: boolea
           </span>
         )}
       </div>
-      <div className="p-4">
-        <p className="flex items-center gap-2 font-semibold">
+      <div className="px-2.5 pt-3 pb-2">
+        <p className="flex items-center gap-2 font-bold">
           <span className="text-lg leading-none" aria-hidden>
             {c?.flag}
           </span>
@@ -61,9 +61,9 @@ export function TripCard({ trip, showAuthor }: { trip: Trip; showAuthor?: boolea
 
 export function TripCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-surface">
-      <Skeleton className="aspect-[16/10] rounded-none" />
-      <div className="grid gap-2 p-4">
+    <div className="rounded-3xl bg-surface p-2 shadow-card">
+      <Skeleton className="aspect-[16/10] rounded-[20px]" />
+      <div className="grid gap-2 px-2.5 pt-3 pb-2">
         <Skeleton className="h-5 w-2/3" />
         <Skeleton className="h-4 w-1/2" />
       </div>
@@ -193,9 +193,9 @@ export function UserRow({
               {meta && <> · {meta}</>}
             </span>
             {relationship?.friends ? (
-              <span className="shrink-0 rounded-md bg-visited-soft px-1.5 py-0.5 text-[11px] font-medium text-visited">Friends</span>
+              <span className="shrink-0 rounded-full bg-visited-soft px-2 py-0.5 text-[11px] font-semibold text-visited">Friends</span>
             ) : relationship?.followsYou ? (
-              <span className="shrink-0 rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px]">Follows you</span>
+              <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium">Follows you</span>
             ) : null}
           </p>
         </div>
@@ -213,7 +213,7 @@ export function UserRowSkeleton() {
         <Skeleton className="h-4 w-32" />
         <Skeleton className="h-3.5 w-24" />
       </div>
-      <Skeleton className="h-9 w-24" />
+      <Skeleton className="h-9 w-24 rounded-full" />
     </div>
   );
 }
@@ -236,17 +236,23 @@ export function Stat({
       <div className="flex items-start justify-between gap-2">
         <p
           className={cn(
-            "font-heading text-3xl font-bold tracking-tight tabular-nums",
+            "font-heading text-3xl font-extrabold tracking-tight tabular-nums",
             tone === "visited" && "text-visited",
             tone === "wishlist" && "text-wishlist",
             tone === "brand" && "text-brand",
-            tone === "ai" && "text-ai",
+            tone === "ai" && "text-brand",
           )}
         >
           {typeof value === "number" ? <CountUp value={value} /> : value}
         </p>
         {Icon && (
-          <span className="bg-aurora flex size-9 shrink-0 items-center justify-center rounded-xl text-white shadow-glow" aria-hidden>
+          <span
+            className={cn(
+              "flex size-10 shrink-0 items-center justify-center rounded-full",
+              tone === "visited" ? "bg-visited-soft text-visited" : tone === "wishlist" ? "bg-wishlist-soft text-wishlist" : "bg-brand-soft text-brand",
+            )}
+            aria-hidden
+          >
             <Icon className="size-4.5" />
           </span>
         )}
@@ -254,9 +260,9 @@ export function Stat({
       <p className="mt-0.5 text-xs text-muted sm:text-sm">{label}</p>
     </>
   );
-  const cls = "lift block h-full rounded-3xl border border-border bg-surface/85 px-5 py-4 shadow-card backdrop-blur";
+  const cls = "lift block h-full rounded-3xl bg-surface px-5 py-4 shadow-card dark:border dark:border-border";
   return href ? (
-    <Link href={href} className={cn(cls, "hover:border-brand/40")}>
+    <Link href={href} className={cls}>
       {body}
     </Link>
   ) : (

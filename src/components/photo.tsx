@@ -89,7 +89,7 @@ export function TripCover({
 }) {
   if (photo) return <Photo photo={photo} size={size} className={className} eager={eager} />;
   return (
-    <div className={cn("flex items-center justify-center bg-gradient-to-br from-brand-soft to-ai-soft", className)}>
+    <div className={cn("flex items-center justify-center bg-brand-soft", className)}>
       <span className="text-5xl" aria-hidden>
         {flag}
       </span>
