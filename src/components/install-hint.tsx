@@ -78,8 +78,8 @@ export function InstallHint() {
 
   if (!show) return null;
   return (
-    <div role="dialog" aria-label="Add Tripfolio to your home screen" className="animate-rise fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 md:hidden">
-      <div className="flex items-start gap-3 rounded-2xl border border-border bg-surface p-4 shadow-float">
+    <div role="dialog" aria-label="Add Tripfolio to your home screen" className="animate-rise fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-40 md:hidden">
+      <div className="flex items-start gap-3 rounded-3xl bg-surface p-4 shadow-float dark:border dark:border-border">
         <SquarePlus className="mt-0.5 size-6 shrink-0 text-brand" aria-hidden />
         <div className="min-w-0 flex-1 text-sm">
           <p className="font-semibold">Add Tripfolio to your home screen</p>

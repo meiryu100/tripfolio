@@ -15,7 +15,7 @@ export default function MessagesLayout({ children }: { children: ReactNode }) {
   const inChat = pathname.startsWith("/messages/t/");
   return (
     <main className="mx-auto w-full max-w-6xl md:px-6 md:py-3">
-      <div className="flex md:h-[calc(100dvh-1.5rem)] md:overflow-hidden md:rounded-3xl md:border md:border-border md:bg-surface/85 md:shadow-card md:backdrop-blur">
+      <div className="flex md:h-[calc(100dvh-5.75rem)] md:overflow-hidden md:rounded-3xl md:border md:border-border md:bg-surface/85 md:shadow-card md:backdrop-blur">
         <aside className={cn("w-full shrink-0 flex-col border-border md:flex md:w-72 md:border-r lg:w-[360px]", inChat ? "hidden" : "flex")}>
           <ConversationList />
         </aside>

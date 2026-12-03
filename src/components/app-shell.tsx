@@ -81,99 +81,93 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="flex min-h-dvh">
-      {/* Desktop sidebar */}
-      <aside className="glass sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 flex-col rounded-3xl border border-border px-3 py-5 shadow-card md:flex">
-        <Logo href="/home" className="px-2" />
-        <button
-          onClick={() => setSearchOpen(true)}
-          className="mt-6 flex min-h-11 items-center gap-2.5 rounded-xl border border-border bg-surface px-3 text-sm text-muted shadow-soft transition duration-200 hover:text-fg"
-        >
-          <Search className="size-4" aria-hidden />
-          <span className="flex-1 text-left">Search</span>
-          <kbd className="rounded-md bg-surface-2 px-1.5 py-0.5 font-sans text-[11px]">⌘K</kbd>
-        </button>
-        <nav className="mt-4 grid gap-1" aria-label="Main">
-          {SIDEBAR.map((item) => (
-            <SideLink
-              key={item.href}
-              {...item}
-              // Someone else's trip page shouldn't light up "My Trips".
-              active={isActive(pathname, item.href) && !(item.href === "/trips" && pathname !== "/trips" && !isOwnTrip)}
-              badge={
-                item.href === "/notifications"
-                  ? me.unreadNotifications
-                  : item.href === "/friends"
-                    ? me.pendingRequests
-                    : item.href === "/messages"
-                      ? unreadMessages
-                      : 0
-              }
-            />
-          ))}
-        </nav>
-        <div className="mt-auto grid gap-1 border-t border-border pt-4">
+    <div className="min-h-dvh">
+      {/* Desktop: a floating white pill top bar */}
+      <div className="pointer-events-none sticky top-0 z-30 hidden px-3 pt-3 md:block">
+        <header className="pointer-events-auto mx-auto flex max-w-7xl items-center gap-2 rounded-full bg-surface py-2 pr-2 pl-4 shadow-card dark:border dark:border-border">
+          <Logo href="/home" className="mr-1 shrink-0 [&_img]:h-8" />
+          <nav className="flex min-w-0 flex-1 items-center justify-center gap-0.5" aria-label="Main">
+            {SIDEBAR.filter((item) => item.href !== "/notifications").map((item) => (
+              <TopLink
+                key={item.href}
+                {...item}
+                // Someone else's trip page shouldn't light up "My Trips".
+                active={isActive(pathname, item.href) && !(item.href === "/trips" && pathname !== "/trips" && !isOwnTrip)}
+                badge={item.href === "/friends" ? me.pendingRequests : item.href === "/messages" ? unreadMessages : 0}
+              />
+            ))}
+          </nav>
+          <button
+            onClick={() => setSearchOpen(true)}
+            aria-label="Search"
+            className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-surface-2 px-3 text-sm text-muted transition duration-200 hover:text-fg xl:w-52 xl:px-4"
+          >
+            <Search className="size-[18px]" aria-hidden />
+            <span className="hidden flex-1 text-left xl:inline">Search</span>
+            <kbd className="hidden font-sans text-xs font-bold xl:inline">⌘K</kbd>
+          </button>
+          <IconButton label="Notifications" href="/notifications" badge={me.unreadNotifications} active={isActive(pathname, "/notifications")}>
+            <Bell className="size-[19px]" />
+          </IconButton>
+          <IconButton label="Settings" href="/settings" active={isActive(pathname, "/settings")}>
+            <Settings className="size-[19px]" />
+          </IconButton>
           <Link
             href="/profile"
+            aria-label="Your profile"
             aria-current={profileActive ? "page" : undefined}
-            className={cn(
-              "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-[15px] font-medium transition duration-200",
-              profileActive ? "bg-surface text-brand shadow-soft" : "text-fg hover:bg-surface-2",
-            )}
+            className={cn("shrink-0 rounded-full transition", profileActive && "ring-2 ring-brand ring-offset-2 ring-offset-surface")}
           >
-            <Avatar user={me} size={26} />
-            <span className="min-w-0 truncate">
-              {me.firstName} {me.lastName}
-            </span>
+            <Avatar user={me} size={40} />
           </Link>
-          <SideLink href="/settings" label="Settings" icon={Settings} active={isActive(pathname, "/settings")} />
-        </div>
-      </aside>
+        </header>
+      </div>
 
       <InstallHint />
-      <div className="min-w-0 flex-1 pb-20 md:pb-0">
+      <div className="min-w-0 pb-28 md:pb-0">
         {/* Mobile top bar: search, friends, notifications, messages (the bottom bar holds the main sections) */}
-        <header className="glass sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border px-4 md:hidden">
-          <Logo href="/home" />
-          <div className="flex items-center gap-1">
-            <IconButton label="Search" onClick={() => setSearchOpen(true)}>
-              <Search className="size-5" />
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-[color-mix(in_oklab,var(--bg-top)_82%,transparent)] px-4 backdrop-blur-md md:hidden">
+          <Logo href="/home" className="[&_img]:h-8" />
+          <div className="flex items-center gap-2">
+            <IconButton label="Search" onClick={() => setSearchOpen(true)} raised>
+              <Search className="size-[19px]" />
             </IconButton>
-            <IconButton label="Friends" href="/friends" badge={me.pendingRequests}>
-              <Users className="size-5" />
+            <IconButton label="Friends" href="/friends" badge={me.pendingRequests} raised>
+              <Users className="size-[19px]" />
             </IconButton>
-            <IconButton label="Notifications" href="/notifications" badge={me.unreadNotifications}>
-              <Bell className="size-5" />
+            <IconButton label="Notifications" href="/notifications" badge={me.unreadNotifications} raised>
+              <Bell className="size-[19px]" />
             </IconButton>
-            <IconButton label="Messages" href="/messages" badge={unreadMessages}>
-              <Send className="size-5" />
+            <IconButton label="Messages" href="/messages" badge={unreadMessages} raised>
+              <Send className="size-[19px]" />
             </IconButton>
           </div>
         </header>
         {children}
       </div>
 
-      {/* Mobile bottom navigation */}
-      <nav aria-label="Main" className="glass pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border shadow-float md:hidden">
-        <div className="grid grid-cols-4">
-          {BOTTOM.map(({ href, label, icon: Icon }) => {
-            const active = href === "/profile" ? profileActive || isActive(pathname, "/settings") : isActive(pathname, href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-14 flex-col items-center justify-center gap-0.5 pt-1.5 pb-1 text-xs font-medium transition duration-200",
-                  active ? "text-brand" : "text-muted",
-                )}
-              >
-                <Icon className="size-6" aria-hidden />
-                {label}
-              </Link>
-            );
-          })}
-        </div>
+      {/* Mobile: a floating white pill; the current section is a solid blue pill with its name */}
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex h-16 items-center justify-between rounded-full bg-surface px-2.5 shadow-float md:hidden dark:border dark:border-border"
+      >
+        {BOTTOM.map(({ href, label, icon: Icon }) => {
+          const active = href === "/profile" ? profileActive || isActive(pathname, "/settings") : isActive(pathname, href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex h-11 items-center justify-center rounded-full text-sm font-bold transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                active ? "gap-2 bg-brand px-4 text-brand-fg shadow-soft" : "w-12 text-muted hover:text-fg",
+              )}
+            >
+              <Icon className="size-[21px] shrink-0" strokeWidth={active ? 2.2 : 1.8} aria-hidden />
+              <span className={active ? undefined : "sr-only"}>{label}</span>
+            </Link>
+          );
+        })}
       </nav>
 
       <SearchDialog
@@ -190,21 +184,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function SideLink({ href, label, icon: Icon, active, badge = 0 }: NavItem & { active: boolean; badge?: number }) {
+function TopLink({ href, label, icon: Icon, active, badge = 0 }: NavItem & { active: boolean; badge?: number }) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
+      title={label}
       className={cn(
-        "relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium transition duration-200",
-        active
-          ? "bg-surface text-brand shadow-soft before:absolute before:top-2.5 before:bottom-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-gradient-to-b before:from-brand-bright before:to-ai"
-          : "text-fg hover:bg-surface-2",
+        "relative flex h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm whitespace-nowrap transition duration-200",
+        active ? "bg-brand font-bold text-brand-fg shadow-soft" : "font-semibold text-muted hover:bg-surface-2 hover:text-fg",
       )}
     >
-      <Icon className="size-5" aria-hidden />
-      <span className="flex-1">{label}</span>
-      {badge > 0 && <Badge count={badge} label={label} />}
+      <Icon className="size-[18px] shrink-0 lg:hidden" aria-hidden />
+      <span className="sr-only lg:not-sr-only">{label}</span>
+      {badge > 0 && <Badge count={badge} label={label} className="absolute -top-0.5 -right-0.5 lg:static" />}
     </Link>
   );
 }
@@ -214,23 +207,33 @@ function IconButton({
   href,
   onClick,
   badge = 0,
+  active,
+  raised,
   children,
 }: {
   label: string;
   href?: string;
   onClick?: () => void;
   badge?: number;
+  active?: boolean;
+  /** Phones: a white round button with a soft shadow, sitting on the sky wash. */
+  raised?: boolean;
   children: ReactNode;
 }) {
-  const cls = "relative flex size-11 items-center justify-center rounded-xl text-fg transition duration-200 hover:bg-surface-2";
+  const cls = cn(
+    "relative flex size-10 shrink-0 items-center justify-center rounded-full transition duration-200",
+    active ? "bg-brand text-brand-fg" : raised ? "bg-surface text-fg shadow-soft hover:bg-surface-2" : "bg-surface-2 text-fg hover:text-brand",
+    // Keep a 44px touch target around the 40px circle.
+    "before:absolute before:-inset-0.5 before:content-['']",
+  );
   const inner = (
     <>
       {children}
-      {badge > 0 && <Badge count={badge} label={label} className="absolute top-1 right-1" />}
+      {badge > 0 && <Badge count={badge} label={label} className="absolute -top-1 -right-1" />}
     </>
   );
   return href ? (
-    <Link href={href} aria-label={label} className={cls}>
+    <Link href={href} aria-label={label} aria-current={active ? "page" : undefined} className={cls}>
       {inner}
     </Link>
   ) : (
@@ -245,7 +248,7 @@ function Badge({ count, label, className }: { count: number; label: string; clas
     <span
       aria-label={`${count} new in ${label}`}
       className={cn(
-        "flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[11px] leading-none font-semibold text-white",
+        "flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[11px] leading-none font-bold text-white ring-2 ring-surface",
         className,
       )}
     >
@@ -276,7 +279,7 @@ export function Page({
       {(title || actions) && (
         <header className="mb-6 flex items-end justify-between gap-4">
           <div className="min-w-0">
-            {title && <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>}
+            {title && <h1 className="text-[28px] leading-tight font-extrabold tracking-tight sm:text-4xl">{title}</h1>}
             {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}

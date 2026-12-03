@@ -34,8 +34,9 @@ export default function MapPage() {
     const { total, unit } = REGION_COUNTRIES[view];
     return { visited, wishlist, caption: `${visited} of ${total} ${unit}` };
   }, [view, stats, regions.data]);
-  // Phones: the screen minus the top bar (3.5rem) and the tab bar (3.5rem, its 1px border and the safe area).
-  const fill = "h-[calc(100dvh-7rem-1px-env(safe-area-inset-bottom))] md:h-[calc(100dvh-1.5rem)] w-full rounded-none md:rounded-3xl border-0 md:border";
+  // Phones: the screen minus the top bar (3.5rem) and the floating tab bar (4rem, its 0.75rem margin, a 0.75rem gap and the safe area).
+  // Desktop: the screen minus the floating top bar (0.75rem + 3.5rem) and this page's padding.
+  const fill = "h-[calc(100dvh-9rem-env(safe-area-inset-bottom))] md:h-[calc(100dvh-5.75rem)] w-full rounded-none md:rounded-3xl border-0 md:border";
 
   return (
     // Fixed under the top bar on phones, so the page never scrolls and the map meets the tab bar.
