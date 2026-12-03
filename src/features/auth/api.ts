@@ -64,13 +64,11 @@ export function useVerifyEmail() {
 export const resendVerification = (email: string) => api.post("/api/auth/resend-verification", { email });
 
 export function useLogout() {
-  const qc = useQueryClient();
   return useMutation({
     mutationFn: () => api.post("/api/auth/logout"),
-    onSettled: () => {
-      qc.clear();
-      qc.setQueryData(meKey, null);
-    },
+    // A full page load drops every cached query, the signed-in user included. Clearing the cache
+    // here instead re-rendered the page we were leaving without a user, which threw in useMe().
+    onSettled: () => window.location.replace("/login"),
   });
 }
 

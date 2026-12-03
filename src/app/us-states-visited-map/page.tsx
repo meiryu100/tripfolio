@@ -110,7 +110,7 @@ export default function UsStatesVisitedMapPage() {
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {RULES.map(({ icon: Icon, title, body }) => (
               <div key={title} className="rounded-3xl border border-border bg-surface/85 p-5 shadow-card">
-                <span className="bg-aurora flex size-10 items-center justify-center rounded-2xl text-white shadow-glow" aria-hidden>
+                <span className="bg-aurora flex size-10 items-center justify-center rounded-2xl text-brand-fg shadow-glow" aria-hidden>
                   <Icon className="size-5" />
                 </span>
                 <h3 className="mt-3 font-semibold">{title}</h3>

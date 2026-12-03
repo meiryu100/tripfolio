@@ -12,7 +12,7 @@ export default function NotFound() {
     <main className="flex min-h-dvh flex-col items-center px-4 py-8">
       <Logo />
       <div className="animate-rise flex flex-1 flex-col items-center justify-center pb-16 text-center">
-        <span className="bg-aurora flex size-16 items-center justify-center rounded-3xl text-white shadow-glow" aria-hidden>
+        <span className="bg-aurora flex size-16 items-center justify-center rounded-3xl text-brand-fg shadow-glow" aria-hidden>
           <Compass className="size-8" />
         </span>
         <p className="mt-6 text-xs font-semibold tracking-[0.18em] text-brand uppercase">Error 404</p>

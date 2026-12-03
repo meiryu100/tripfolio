@@ -165,7 +165,7 @@ export default function CountriesVisitedMapPage() {
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, body }) => (
               <div key={title} className="rounded-3xl border border-border bg-surface/85 p-6 shadow-card backdrop-blur">
-                <span className="bg-aurora flex size-11 items-center justify-center rounded-2xl text-white shadow-glow" aria-hidden>
+                <span className="bg-aurora flex size-11 items-center justify-center rounded-2xl text-brand-fg shadow-glow" aria-hidden>
                   <Icon className="size-5" />
                 </span>
                 <h3 className="mt-4 text-lg font-semibold">{title}</h3>

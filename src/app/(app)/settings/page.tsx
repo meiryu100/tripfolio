@@ -45,7 +45,6 @@ type Dialog = "email" | "password" | "delete" | null;
 
 export default function SettingsPage() {
   const me = useMe();
-  const router = useRouter();
   const logout = useLogout();
   const settings = useUpdateSettings();
   const revoke = useRevokeSessions();
@@ -57,7 +56,7 @@ export default function SettingsPage() {
       onError: (e) => toast(errorMessage(e), "error"),
     });
 
-  const signOut = () => logout.mutate(undefined, { onSettled: () => router.replace("/login") });
+  const signOut = () => logout.mutate();
 
   return (
     <Page title="Settings">
