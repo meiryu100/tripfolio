@@ -16,6 +16,7 @@ import { createPortal } from "react-dom";
 import type { UserSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { buttonClass, type Size, type Variant } from "./button-class";
+import { SkyScene } from "./illustrations";
 
 // ─── Button ──────────────────────────────────────────────────────────────────
 
@@ -200,8 +201,12 @@ export function EmptyState({
 }) {
   return (
     <div className={cn("animate-rise flex flex-col items-center rounded-3xl bg-surface px-6 py-10 text-center shadow-card", className)}>
-      <div className="mb-4 flex size-14 items-center justify-center rounded-full bg-brand-soft text-brand [&_svg]:size-7" aria-hidden>
-        {icon}
+      {/* A small pastel scene with the state's icon in a white chip on top. */}
+      <div className="relative mb-4" aria-hidden>
+        <SkyScene plane={false} className="w-36" />
+        <div className="absolute -bottom-1 left-1/2 flex size-12 -translate-x-1/2 items-center justify-center rounded-full bg-surface text-brand shadow-soft [&>svg]:size-6">
+          {icon}
+        </div>
       </div>
       <p className="font-heading text-lg font-bold tracking-tight">{title}</p>
       {body && <p className="mt-1 max-w-sm text-sm text-muted">{body}</p>}

@@ -80,7 +80,7 @@ export function DemoMap() {
   const lastLabel = lastRegion ? `${REGION_COUNTRIES[lastRegion.country].flag} ${lastRegion.name}` : lastCountry ? `${lastCountry.flag} ${lastCountry.name}` : null;
 
   return (
-    <div className="rounded-3xl border border-border bg-surface/85 p-3 shadow-card backdrop-blur sm:p-4">
+    <div className="rounded-[32px] bg-surface p-3 shadow-card sm:p-4 dark:border dark:border-border">
       <CountrySearch onPick={(c) => pick(c.code)} statuses={statuses} placeholder="Search a country you've been to…" className="mb-3" />
       {/* The legend sits under the map, not on it: on a phone it would cover South America and Africa. */}
       <WorldMap
@@ -91,7 +91,7 @@ export function DemoMap() {
         legend={false}
         className="aspect-[4/3] w-full sm:aspect-[16/9]"
       />
-      <MapLegend className="mt-2 w-fit border-0 bg-transparent px-1 py-0 shadow-none [backdrop-filter:none]" />
+      <MapLegend plain className="mt-2 w-fit" />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
         <p className="min-h-6 text-sm text-muted" aria-live="polite">
           {lastLabel
@@ -137,7 +137,7 @@ export function DemoMap() {
 function Stat({ label, value }: { label: string; value: number | string }) {
   return (
     <div className="flex items-baseline gap-1">
-      <dd className="font-heading text-lg font-bold text-fg tabular-nums">{value}</dd>
+      <dd className="font-heading text-lg font-extrabold text-fg tabular-nums">{value}</dd>
       <dt className="text-muted">{label}</dt>
     </div>
   );

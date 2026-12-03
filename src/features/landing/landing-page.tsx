@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowRight, Camera, Compass, Globe2, MapPinned, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Camera, Compass, Globe2, MapPinned, Users } from "lucide-react";
 import Link from "next/link";
 import { trackClick } from "@/components/analytics";
+import { SkyScene } from "@/components/illustrations";
 import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 import { CountUp, Parallax, Reveal } from "@/components/motion";
@@ -20,6 +21,9 @@ const PREVIEW: Record<string, CountryStatus> = Object.fromEntries([
   ...["US", "CA", "MX", "BR", "PE", "GB", "FR", "ES", "IT", "DE", "GR", "TR", "EG", "JP", "TH", "VN", "AU", "IS", "PT", "MA"].map((c) => [c, "visited"]),
   ...["AR", "CL", "NZ", "ZA", "KE", "IN", "NO", "ID", "MN", "CO"].map((c) => [c, "wishlist"]),
 ]);
+
+// Each step gets one of the map's soft tints: visited green, primary blue, want-to-visit orange.
+const STORY_TINTS = ["bg-visited-soft text-visited", "bg-brand-soft text-brand", "bg-wishlist-soft text-wishlist"];
 
 const STORY = [
   {
@@ -46,7 +50,7 @@ export function LandingPage() {
   const me = useMeQuery().data;
   return (
     <div className="min-h-dvh overflow-x-clip">
-      <header className="glass sticky top-0 z-30 border-b border-border/60">
+      <header className="sticky top-0 z-30 bg-[color-mix(in_oklab,var(--bg-top)_82%,transparent)] backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Logo />
           {me ? (
@@ -54,8 +58,8 @@ export function LandingPage() {
               Open my world
             </Link>
           ) : (
-            <div className="flex items-center gap-1">
-              <Link href="/login" onClick={() => trackClick("login_header")} className={buttonClass("ghost", "md")}>
+            <div className="flex items-center gap-2">
+              <Link href="/login" onClick={() => trackClick("login_header")} className={buttonClass("secondary", "md")}>
                 Log In
               </Link>
               <Link href="/register" onClick={() => trackClick("get_started_header")} className={buttonClass("primary", "md", "hidden sm:inline-flex")}>
@@ -66,60 +70,65 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* ── Hero: headline + parallax layers (map, floating cards, stats) ── */}
-      <section className="relative mx-auto max-w-6xl px-4 pt-14 pb-20 sm:px-6 sm:pt-20">
-        <div className="animate-rise-soft relative z-10 mx-auto max-w-3xl text-center">
-          <p className="glass mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-sm font-medium text-muted shadow-soft">
-            <Sparkles className="size-4 text-ai" aria-hidden /> The free travel map app
-          </p>
-          <h1 className="text-5xl leading-[1.02] font-bold tracking-tight sm:text-7xl">
-            Your world.
-            <br />
-            <span className="text-gradient">Your journeys.</span>
-            <br />
-            Your memories.
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-muted sm:text-xl">
-            Tripfolio is a free travel map app: map every country you&apos;ve been to, keep the stories behind them, and explore the world through other travelers.
-          </p>
-          <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link
-              href={me ? "/home" : "/register"}
-              onClick={() => trackClick("start_map_hero", { signed_in: me ? "yes" : "no" })}
-              className={buttonClass("primary", "lg", "min-w-48 text-base")}
-            >
-              Start your map <ArrowRight className="size-5" />
-            </Link>
-            {!me && (
-              <Link href="/login" onClick={() => trackClick("have_account_hero")} className={buttonClass("secondary", "lg", "min-w-48 text-base")}>
-                I have an account
+      {/* ── Hero: headline beside a pastel illustration (above it on phones), then the live map card ── */}
+      <section className="relative mx-auto max-w-6xl px-4 pt-4 pb-20 sm:px-6 sm:pt-10 lg:pt-14">
+        <div className="grid items-center gap-6 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
+          <div className="animate-rise-soft relative z-10 text-center lg:text-left">
+            <p className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full bg-surface px-4 py-1.5 text-sm font-bold text-brand shadow-soft lg:mx-0">
+              <Globe2 className="size-4" aria-hidden /> The free travel map app
+            </p>
+            <h1 className="text-[40px] leading-[1.04] font-extrabold tracking-[-0.035em] sm:text-6xl lg:text-[64px]">
+              Your world.
+              <br />
+              <span className="text-gradient">Your journeys.</span>
+              <br />
+              Your memories.
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg lg:mx-0">
+              Tripfolio is a free travel map app: map every country you&apos;ve been to, keep the stories behind them, and explore the world through other travelers.
+            </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+              <Link
+                href={me ? "/home" : "/register"}
+                onClick={() => trackClick("start_map_hero", { signed_in: me ? "yes" : "no" })}
+                className={buttonClass("primary", "lg", "min-w-48 text-base shadow-glow")}
+              >
+                Start your map <ArrowRight className="size-5" />
               </Link>
-            )}
+              {!me && (
+                <Link href="/login" onClick={() => trackClick("have_account_hero")} className={buttonClass("secondary", "lg", "min-w-48 text-base")}>
+                  I have an account
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <div className="relative order-first mx-auto w-full max-w-[320px] sm:max-w-md lg:order-none lg:max-w-none">
+            <SkyScene className="w-full" />
+            <Parallax speed={-0.1} className="absolute top-[4%] right-0 sm:right-2">
+              <div className="animate-float rounded-3xl bg-surface px-4 py-3 shadow-float sm:px-5 sm:py-4 dark:border dark:border-border">
+                <p className="font-heading text-2xl font-extrabold tracking-tight text-visited sm:text-3xl">
+                  <CountUp value={20} />
+                </p>
+                <p className="text-xs text-muted">
+                  countries · <CountUp value={10.3} decimals={1} suffix="%" /> of the world
+                </p>
+              </div>
+            </Parallax>
+            <Parallax speed={-0.14} className="absolute bottom-[12%] -left-2 hidden sm:block lg:-left-8">
+              <FloatingTrip emoji="🗻" hue={350} title="Autumn in Japan" sub="Nov 8 – Nov 21 · 3 photos" flag="🇯🇵" />
+            </Parallax>
           </div>
         </div>
 
-        <div className="relative mt-16">
+        <div className="relative mt-12 lg:mt-16">
           <Parallax speed={-0.05}>
-            <div className="aurora-border rounded-[2rem] p-1.5 shadow-float">
-              <WorldMap statuses={PREVIEW} zoomable={false} className="aspect-[2/1] w-full rounded-[1.6rem]" />
+            <div className="rounded-[32px] bg-surface p-2.5 shadow-float sm:p-3 dark:border dark:border-border">
+              <WorldMap statuses={PREVIEW} zoomable={false} className="aspect-[2/1] w-full" />
             </div>
           </Parallax>
-
-          <Parallax speed={-0.14} className="absolute top-[6%] -left-2 hidden sm:block lg:-left-10">
-            <FloatingTrip emoji="🗻" hue={350} title="Autumn in Japan" sub="Nov 8 – Nov 21 · 3 photos" flag="🇯🇵" />
-          </Parallax>
-          <Parallax speed={-0.22} className="absolute right-0 bottom-[12%] hidden md:block lg:-right-10">
+          <Parallax speed={-0.22} className="absolute right-0 -bottom-6 hidden md:block lg:-right-10">
             <FloatingTrip emoji="🏔️" hue={140} title="Andes & Machu Picchu" sub="@daniel.wanders" flag="🇵🇪" delay />
-          </Parallax>
-          <Parallax speed={-0.1} className="absolute -top-6 right-4 sm:right-10">
-            <div className="glass animate-float rounded-3xl border border-border px-5 py-4 shadow-float">
-              <p className="font-heading text-3xl font-bold text-visited">
-                <CountUp value={20} />
-              </p>
-              <p className="text-xs text-muted">
-                countries · <CountUp value={10.3} decimals={1} suffix="%" /> of the world
-              </p>
-            </div>
           </Parallax>
         </div>
       </section>
@@ -130,12 +139,12 @@ export function LandingPage() {
       {/* ── Story: three steps, alternating, revealed on scroll ── */}
       <section className="mx-auto grid max-w-6xl gap-6 px-4 pb-20 sm:px-6 md:grid-cols-3">
         {STORY.map(({ icon: Icon, kicker, title, body }, i) => (
-          <Reveal key={title} index={i} className="lift rounded-3xl border border-border bg-surface/80 p-7 shadow-card backdrop-blur">
-            <span className="bg-aurora flex size-12 items-center justify-center rounded-2xl text-white shadow-glow" aria-hidden>
+          <Reveal key={title} index={i} className="lift rounded-[28px] bg-surface p-7 shadow-card dark:border dark:border-border">
+            <span className={`flex size-14 items-center justify-center rounded-full ${STORY_TINTS[i]}`} aria-hidden>
               <Icon className="size-6" />
             </span>
-            <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-brand uppercase">{kicker}</p>
-            <h2 className="mt-2 text-2xl font-bold">{title}</h2>
+            <p className="mt-5 text-xs font-bold tracking-[0.18em] text-brand uppercase">{kicker}</p>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight">{title}</h2>
             <p className="mt-2 text-muted">{body}</p>
           </Reveal>
         ))}
@@ -147,14 +156,14 @@ export function LandingPage() {
 
       {/* ── Closing call to action ── */}
       <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-        <Reveal className="bg-aurora relative overflow-hidden rounded-[2rem] px-6 py-16 text-center text-white shadow-float sm:px-12">
-          <Globe2 className="mx-auto size-12 opacity-90" aria-hidden />
-          <h2 className="mx-auto mt-4 max-w-2xl text-4xl font-bold sm:text-5xl">Where will your map go next?</h2>
-          <p className="mx-auto mt-3 max-w-lg text-lg text-white/90">It takes a minute to start. Your first country is one tap away.</p>
+        <Reveal className="relative overflow-hidden rounded-[32px] bg-gradient-to-b from-bg-top to-surface px-6 pt-8 pb-14 text-center shadow-card sm:px-12 dark:border dark:border-border">
+          <SkyScene className="mx-auto w-56 sm:w-64" />
+          <h2 className="mx-auto mt-2 max-w-2xl text-4xl font-extrabold tracking-tight sm:text-5xl">Where will your map go next?</h2>
+          <p className="mx-auto mt-3 max-w-lg text-lg text-muted">It takes a minute to start. Your first country is one tap away.</p>
           <Link
             href={me ? "/home" : "/register"}
             onClick={() => trackClick("create_account_bottom", { signed_in: me ? "yes" : "no" })}
-            className="shine mt-8 inline-flex h-13 items-center gap-2 rounded-xl bg-white px-7 text-base font-semibold text-[#0c4a6e] shadow-float transition duration-300 hover:-translate-y-0.5"
+            className={buttonClass("primary", "lg", "mt-8 text-base shadow-glow")}
           >
             {me ? "Open my world" : "Create your free account"} <ArrowRight className="size-5" />
           </Link>
@@ -169,12 +178,12 @@ export function LandingPage() {
 function FloatingTrip({ emoji, hue, title, sub, flag, delay }: { emoji: string; hue: number; title: string; sub: string; flag: string; delay?: boolean }) {
   return (
     <div
-      className="glass animate-float flex items-center gap-3 rounded-3xl border border-border p-2.5 pr-5 shadow-float"
+      className="animate-float flex items-center gap-3 rounded-full bg-surface p-2 pr-5 shadow-float dark:border dark:border-border"
       style={delay ? { animationDelay: "-3s" } : undefined}
     >
-      <Photo photo={illustration(emoji, hue)} className="size-14 rounded-2xl" emojiSize="text-2xl" />
+      <Photo photo={illustration(emoji, hue)} className="size-12 rounded-full" emojiSize="text-xl" />
       <div>
-        <p className="flex items-center gap-1.5 text-sm font-semibold">
+        <p className="flex items-center gap-1.5 text-sm font-bold">
           <span aria-hidden>{flag}</span> {title}
         </p>
         <p className="text-xs text-muted">{sub}</p>
@@ -195,8 +204,8 @@ function CommunityStrip({ signedIn }: { signedIn: boolean }) {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold tracking-[0.18em] text-brand uppercase">From the community</p>
-            <h2 id="community" className="mt-2 text-3xl font-bold sm:text-4xl">
+            <p className="text-xs font-bold tracking-[0.18em] text-brand uppercase">From the community</p>
+            <h2 id="community" className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
               Real trips, <span className="text-gradient">real travelers</span>
             </h2>
           </div>
@@ -210,7 +219,7 @@ function CommunityStrip({ signedIn }: { signedIn: boolean }) {
           const c = getCountry(t.countryCode);
           return (
             <Reveal key={t.id} index={i} className="w-72 shrink-0 snap-start">
-              <div className="lift group relative overflow-hidden rounded-3xl shadow-card">
+              <div className="lift group relative overflow-hidden rounded-[28px] shadow-card">
                 <Photo photo={t.cover} alt={`${t.title}, ${c?.name ?? "a trip"}`} className="aspect-[4/5] w-full transition duration-700 group-hover:scale-[1.06]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" aria-hidden />
                 <div className="absolute inset-x-0 bottom-0 p-5 text-white">

@@ -58,7 +58,7 @@ function LoginForm() {
       {process.env.NODE_ENV !== "production" && (
         <button
           type="button"
-          className="mt-4 w-full rounded-xl border border-dashed border-border px-4 py-3 text-left text-sm text-muted transition hover:border-brand/50 hover:text-fg"
+          className="mt-4 w-full rounded-[22px] border border-dashed border-border bg-surface-2/60 px-4 py-3 text-left text-sm text-muted transition hover:border-brand/50 hover:text-fg"
           onClick={() => {
             setEmail("demo@tripfolio.app");
             setPassword("tripfolio123");

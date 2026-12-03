@@ -26,13 +26,13 @@ export const homeFaqJsonLd = {
 export function HomeFaq() {
   return (
     <section className="mx-auto max-w-3xl px-4 pb-20 sm:px-6" aria-labelledby="faq">
-      <h2 id="faq" className="text-3xl font-bold tracking-tight">
+      <h2 id="faq" className="text-3xl font-extrabold tracking-tight">
         Questions about Tripfolio
       </h2>
-      <div className="mt-6 divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface/85 shadow-card backdrop-blur">
+      <div className="mt-6 divide-y divide-border overflow-hidden rounded-[28px] bg-surface shadow-card dark:border dark:border-border">
         {HOME_FAQ.map(({ q, a }) => (
           <details key={q} className="group px-5 py-4 open:bg-surface">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-bold">
               {q}
               <span className="text-xl text-muted transition group-open:rotate-45" aria-hidden>
                 +

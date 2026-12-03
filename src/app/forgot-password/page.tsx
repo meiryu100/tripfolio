@@ -32,14 +32,14 @@ export default function ForgotPasswordPage() {
     return (
       <AuthLayout title="Check your email">
         <div className="flex flex-col items-center text-center">
-          <span className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-brand-soft text-brand" aria-hidden>
+          <span className="mb-4 flex size-14 items-center justify-center rounded-full bg-brand-soft text-brand" aria-hidden>
             <MailCheck className="size-7" />
           </span>
           <p className="text-muted">
             If an account exists for <strong className="text-fg">{email}</strong>, we&apos;ve sent a link to reset your password. It expires in an hour.
           </p>
           {process.env.NODE_ENV !== "production" && (
-            <p className="mt-3 rounded-xl bg-surface-2 px-3 py-2 text-xs text-muted">Development: the email is printed in the server terminal.</p>
+            <p className="mt-3 rounded-2xl bg-surface-2 px-4 py-2.5 text-xs text-muted">Development: the email is printed in the server terminal.</p>
           )}
           <Link href="/login" className={buttonClass("secondary", "lg", "mt-6 w-full")}>
             Back to log in
