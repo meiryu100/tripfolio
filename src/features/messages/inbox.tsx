@@ -4,6 +4,7 @@ import { Inbox, Search, Send, SquarePen } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { SkyScene } from "@/components/illustrations";
 import { Avatar, Button, ErrorState, Sheet, SheetClose, Skeleton, Spinner } from "@/components/ui";
 import { useMe } from "@/features/auth/api";
 import { useSearch } from "@/features/explore/api";
@@ -42,7 +43,7 @@ export function ConversationList() {
             <SquarePen className="size-5.5" />
           </button>
         </div>
-        <div role="tablist" aria-label="Message folders" className="mt-3 flex gap-6 border-b border-border">
+        <div role="tablist" aria-label="Message folders" className="mt-3 mb-2 grid grid-cols-2 gap-1 rounded-2xl bg-surface-2 p-1 shadow-pressed">
           {(["inbox", "requests"] as const).map((f) => (
             <button
               key={f}
@@ -50,13 +51,13 @@ export function ConversationList() {
               aria-selected={folder === f}
               onClick={() => setFolder(f)}
               className={cn(
-                "-mb-px flex min-h-11 items-center gap-1.5 border-b-2 text-[15px] font-semibold transition duration-200",
-                folder === f ? "border-fg text-fg" : "border-transparent text-muted hover:text-fg",
+                "flex min-h-10 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition duration-200",
+                folder === f ? "bg-surface text-fg shadow-soft" : "text-muted hover:text-fg",
               )}
             >
               {f === "inbox" ? "Messages" : "Requests"}
               {f === "requests" && me.messageRequests > 0 && (
-                <span className="rounded-full bg-brand-bright px-1.5 text-[11px] leading-[18px] text-white">{me.messageRequests}</span>
+                <span className="rounded-full bg-brand-bright px-1.5 text-[11px] leading-[18px] text-brand-fg">{me.messageRequests}</span>
               )}
             </button>
           ))}
@@ -144,12 +145,22 @@ function RowSkeleton() {
 function ListEmpty({ icon, title, body, action }: { icon: React.ReactNode; title: string; body: string; action?: React.ReactNode }) {
   return (
     <div className="animate-rise flex flex-col items-center px-8 py-14 text-center">
-      <span className="flex size-16 items-center justify-center rounded-full border-2 border-fg/80 text-fg [&_svg]:size-7" aria-hidden>
-        {icon}
-      </span>
-      <p className="mt-4 font-semibold">{title}</p>
+      <SceneIcon icon={icon} className="w-32" />
+      <p className="mt-4 font-heading font-bold tracking-tight">{title}</p>
       <p className="mt-1 max-w-xs text-sm text-muted">{body}</p>
       {action && <div className="mt-4">{action}</div>}
+    </div>
+  );
+}
+
+/** The pastel sky scene with an icon in a white chip on top, as in EmptyState (no card here: the panel is one). */
+function SceneIcon({ icon, className }: { icon: React.ReactNode; className: string }) {
+  return (
+    <div className="relative" aria-hidden>
+      <SkyScene plane={false} className={className} />
+      <div className="absolute -bottom-1 left-1/2 flex size-12 -translate-x-1/2 items-center justify-center rounded-full bg-surface text-brand shadow-soft [&>svg]:size-6">
+        {icon}
+      </div>
     </div>
   );
 }
@@ -159,10 +170,8 @@ export function MessagesHome() {
   const [composing, setComposing] = useState(false);
   return (
     <div className="animate-rise flex flex-1 flex-col items-center justify-center p-8 text-center">
-      <span className="flex size-24 items-center justify-center rounded-full bg-surface shadow-float ring-4 ring-surface">
-        <Send className="size-10 -translate-x-0.5 translate-y-0.5 text-fg" aria-hidden />
-      </span>
-      <h2 className="mt-5 text-xl font-bold">Your messages</h2>
+      <SceneIcon icon={<Send />} className="w-44" />
+      <h2 className="mt-5 font-heading text-xl font-bold tracking-tight">Your messages</h2>
       <p className="mt-1 max-w-xs text-muted">Send a private message to a fellow traveler.</p>
       <Button className="mt-5" onClick={() => setComposing(true)}>
         Send message

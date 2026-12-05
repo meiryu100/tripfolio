@@ -38,6 +38,8 @@ export function FollowListPage({ kind }: { kind: "followers" | "following" }) {
 
   return (
     <Page back={<BackLink fallback={`/u/${username}`} label={name} />}>
+      {/* The back link and tabs already say whose list this is, so the heading is for screen readers and search. */}
+      <h1 className="sr-only">{kind === "followers" ? `${name}'s followers` : `People ${name} follows`}</h1>
       <div role="tablist" className="mb-4 grid grid-cols-2 border-b border-border">
         {(["followers", "following"] as const).map((k) => (
           <Link
