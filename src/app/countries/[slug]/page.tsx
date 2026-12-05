@@ -8,6 +8,7 @@ import { COUNTRIES, countrySlug, getCountry, getCountryBySlug, LIMITED_RECOGNITI
 import { breadcrumbs, jsonLd, WEBSITE_ID } from "@/lib/seo";
 import { siteUrl } from "@/lib/site-url";
 import type { Country } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 /**
  * Public, statically generated page per country, for searches like "where is Japan" or "Japan
@@ -183,15 +184,19 @@ export default async function CountryPublicPage({ params }: { params: Promise<{ 
       </dl>
 
       <figure className="mt-8">
-        {/* eslint-disable-next-line @next/next/no-img-element -- our own statically generated PNG */}
-        <img
-          src={`/countries/${slug}/opengraph-image`}
-          width={1200}
-          height={630}
-          loading="lazy"
-          alt={`World map with ${name} highlighted in green and circled`}
-          className="w-full rounded-3xl border border-border shadow-card"
-        />
+        {/* Light and dark versions; a lazy image that isn't displayed is never downloaded. */}
+        {(["light", "dark"] as const).map((theme) => (
+          // eslint-disable-next-line @next/next/no-img-element -- our own statically generated PNG
+          <img
+            key={theme}
+            src={theme === "light" ? `/countries/${slug}/opengraph-image` : `/countries/${slug}/map-dark`}
+            width={1200}
+            height={630}
+            loading="lazy"
+            alt={`World map with ${name} highlighted in green and circled`}
+            className={cn("w-full rounded-3xl border border-border shadow-card", theme === "light" ? "dark:hidden" : "hidden dark:block")}
+          />
+        ))}
         <figcaption className="mt-2 text-center text-sm text-muted">Where {name} is on the world map.</figcaption>
       </figure>
 
