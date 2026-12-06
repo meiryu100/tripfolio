@@ -5,6 +5,7 @@ import { getSession } from "@/server/auth/session";
 import { safeDecode } from "@/lib/utils";
 import { notFound } from "@/server/http/errors";
 import { errorResponse } from "@/server/http/handler";
+import { visualOrder } from "@/server/share/bidi";
 import { MAP_H, MAP_W, worldMapSvg } from "@/server/share/map-svg";
 import { getProfileShare, shareSummary } from "@/server/share/profile-share";
 import { SHARE_FONT, shareFonts } from "@/server/share/fonts";
@@ -38,7 +39,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ username: stri
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
             <div style={{ display: "flex", flexDirection: "column", maxWidth: 820 }}>
               <div style={{ fontSize: 56, fontWeight: 700, color: "#0c4a6e", lineHeight: 1.1 }}>
-                {`${profile.firstName} ${profile.lastName}`}
+                {visualOrder(`${profile.firstName} ${profile.lastName}`)}
               </div>
               <div style={{ marginTop: 14, fontSize: 30, color: "#0369a1", fontWeight: 600 }}>{line}</div>
             </div>
