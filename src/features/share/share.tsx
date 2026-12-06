@@ -185,8 +185,19 @@ export function ShareDemoMapButton({ statuses, regionStatuses, className }: { st
 }
 
 /** Invite friends who aren't on Tripfolio yet. */
-export function InviteCard({ username, className }: { username: string; className?: string }) {
-  const text = "Join me on Tripfolio — map the countries you've been to and want to visit 🌍";
+export function InviteCard({
+  username,
+  className,
+  title = "Invite friends",
+  description = "Tripfolio is better with friends. Anyone who joins from your link follows you automatically.",
+  text = "Join me on Tripfolio — map the countries you've been to and want to visit 🌍",
+}: {
+  username: string;
+  className?: string;
+  title?: string;
+  description?: string;
+  text?: string;
+}) {
   const { url, canNativeShare } = useShareTarget(username);
   return (
     <section className={cn("rounded-2xl border border-border bg-surface p-5 shadow-card", className)} aria-labelledby="invite-title">
@@ -196,9 +207,9 @@ export function InviteCard({ username, className }: { username: string; classNam
         </span>
         <div className="min-w-0">
           <h2 id="invite-title" className="font-bold">
-            Invite friends
+            {title}
           </h2>
-          <p className="text-sm text-muted">Tripfolio is better with friends. Anyone who joins from your link follows you automatically.</p>
+          <p className="text-sm text-muted">{description}</p>
         </div>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
