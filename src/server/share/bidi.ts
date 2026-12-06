@@ -1,34 +1,40 @@
 /**
  * The share-image renderer (`next/og`) draws text in the order it is typed, left to right, so
- * Hebrew comes out backwards: "דוד כהן" shows as "ןהכ דוד". `visualOrder` puts a line in the
- * order it should appear on screen, as a browser would for left-to-right text, so the renderer
- * draws it right. A small form of the Unicode bidi algorithm: Hebrew letters run right to left,
- * numbers inside them stay left to right, spaces and punctuation between two right-to-left
- * words join them, and brackets inside right-to-left text are mirrored.
- * Text without Hebrew is returned unchanged. Arabic is left alone: the renderer joins Arabic
- * letters by their neighbors in typed order, so reordering would break the letter shapes.
+ * Hebrew and Arabic come out backwards: "דוד כהן" shows as "ןהכ דוד". `visualOrder` puts a line
+ * in the order it should appear on screen, as a browser would for left-to-right text, so the
+ * renderer draws it right. A small form of the Unicode bidi algorithm: Hebrew and Arabic letters
+ * run right to left, numbers inside them stay left to right, spaces and punctuation between two
+ * right-to-left words join them, and brackets inside right-to-left text are mirrored.
+ * Arabic is shaped first (`shapeArabic`: each letter in its joined form), so reversing it keeps
+ * the letters connected. Text without Hebrew or Arabic is returned unchanged.
  * The whole line is reordered at once, so use it for text that fits on one line (names).
  */
 
+import { shapeArabic } from "./arabic";
+
 type Kind = "L" | "R" | "EN" | "N";
 
-const RTL = /[\u0590-\u05FF\uFB1D-\uFB4F]/;
+// Hebrew, Arabic and their presentation forms (what `shapeArabic` turns Arabic letters into).
+const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
 const LETTER = /[\p{L}\p{M}]/u;
-const DIGIT = /[0-9]/;
+const DIGIT = /[0-9\u0660-\u0669\u06F0-\u06F9]/; // also Arabic-Indic and Persian digits
 const MIRROR: Record<string, string> = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<", "«": "»", "»": "«" };
 
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const OPENS: Record<string, string> = { "(": ")", "[": "]", "{": "}" };
+const CLOSES: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
+
+const graphemes =new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 function kindOf(cluster: string): Kind {
-  if (RTL.test(cluster)) return "R";
   if (DIGIT.test(cluster)) return "EN";
+  if (RTL.test(cluster)) return "R";
   if (LETTER.test(cluster)) return "L";
   return "N";
 }
 
 export function visualOrder(text: string): string {
   if (!RTL.test(text)) return text;
-  const units = Array.from(graphemes.segment(text), (s) => s.segment);
+  const units = Array.from(graphemes.segment(shapeArabic(text)), (s) => s.segment);
   const kinds = units.map(kindOf);
 
   // Numbers after left-to-right letters belong to them.
@@ -36,6 +42,31 @@ export function visualOrder(text: string): string {
   for (let i = 0; i < kinds.length; i++) {
     if (kinds[i] === "L" || kinds[i] === "R") lastStrong = kinds[i];
     else if (kinds[i] === "EN" && lastStrong === "L") kinds[i] = "L";
+  }
+
+  // A pair of brackets takes one direction for both: left to right if there is left-to-right
+  // text inside, else right to left if there is right-to-left text inside and before it. So
+  // "יוסף (אבו עלי)" keeps its brackets around "אבו עלי".
+  const open: number[] = [];
+  for (let i = 0; i < units.length; i++) {
+    if (units[i] in OPENS) open.push(i);
+    else if (units[i] in CLOSES) {
+      const at = open.findLastIndex((o) => units[o] === CLOSES[units[i]]);
+      if (at < 0) continue;
+      const o = open[at];
+      open.length = at;
+      const inside = kinds.slice(o + 1, i);
+      let before: Kind = "L";
+      for (let k = o - 1; k >= 0; k--) {
+        if (kinds[k] !== "N") {
+          before = kinds[k];
+          break;
+        }
+      }
+      const rtlInside = inside.some((k) => k === "R" || k === "EN");
+      const resolved: Kind | null = inside.includes("L") ? "L" : rtlInside ? (before === "L" ? "L" : "R") : null;
+      if (resolved) kinds[o] = kinds[i] = resolved;
+    }
   }
 
   // Spaces and punctuation take the direction of the text on both sides when it agrees

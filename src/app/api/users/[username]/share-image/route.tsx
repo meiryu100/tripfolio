@@ -33,43 +33,51 @@ export async function GET(_req: Request, ctx: { params: Promise<{ username: stri
     const svg = worldMapSvg(showMap ? map.statuses : {}, showMap ? regionStatuses : {});
     const line = profile.canView.visited ? shareSummary(stats) : "Mapping the world on Tripfolio";
 
-    return new ImageResponse(
-      (
-        <div style={{ width: WIDTH, height: HEIGHT, display: "flex", flexDirection: "column", background: "linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 100%)", padding: "44px 56px 28px", fontFamily: SHARE_FONT }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-            <div style={{ display: "flex", flexDirection: "column", maxWidth: 820 }}>
-              <div style={{ fontSize: 56, fontWeight: 700, color: "#0c4a6e", lineHeight: 1.1 }}>
-                {visualOrder(`${profile.firstName} ${profile.lastName}`)}
-              </div>
-              <div style={{ marginTop: 14, fontSize: 30, color: "#0369a1", fontWeight: 600 }}>{line}</div>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- rendered by ImageResponse, not the browser */}
-              <img src={mark} height={56} alt="" />
-              {/* Satori leaves a gap between text runs; pull the second one back. */}
-              <div style={{ display: "flex", fontSize: 34, fontWeight: 800, color: "#003180" }}>
-                Trip<span style={{ color: "#06a6f2", marginLeft: -8 }}>folio</span>
-              </div>
-            </div>
+    const card = (title: string) => (
+      <div style={{ width: WIDTH, height: HEIGHT, display: "flex", flexDirection: "column", background: "linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 100%)", padding: "44px 56px 28px", fontFamily: SHARE_FONT }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div style={{ display: "flex", flexDirection: "column", maxWidth: 820 }}>
+            <div style={{ fontSize: 56, fontWeight: 700, color: "#0c4a6e", lineHeight: 1.1 }}>{title}</div>
+            <div style={{ marginTop: 14, fontSize: 30, color: "#0369a1", fontWeight: 600 }}>{line}</div>
           </div>
-          <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- rendered by ImageResponse, not the browser */}
-            <img src={`data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`} width={MAP_WIDTH} height={Math.round((MAP_WIDTH * MAP_H) / MAP_W)} alt="" />
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#475569" }}>
-            <span>{`@${profile.username}`}</span>
-            <span>trip-folio.com</span>
+            <img src={mark} height={56} alt="" />
+            {/* Satori leaves a gap between text runs; pull the second one back. */}
+            <div style={{ display: "flex", fontSize: 34, fontWeight: 800, color: "#003180" }}>
+              Trip<span style={{ color: "#06a6f2", marginLeft: -8 }}>folio</span>
+            </div>
           </div>
         </div>
-      ),
-      {
-        width: WIDTH,
-        height: HEIGHT,
-        fonts: shareFonts(),
-        // Signed-in viewers may see more than the public card, so only cache the public one.
-        headers: { "Cache-Control": viewer ? "private, no-store" : "public, max-age=600, s-maxage=600" },
-      },
+        <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- rendered by ImageResponse, not the browser */}
+          <img src={`data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`} width={MAP_WIDTH} height={Math.round((MAP_WIDTH * MAP_H) / MAP_W)} alt="" />
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#475569" }}>
+          <span>{`@${profile.username}`}</span>
+          <span>trip-folio.com</span>
+        </div>
+      </div>
     );
+    const options = { width: WIDTH, height: HEIGHT, fonts: shareFonts() };
+
+    // ImageResponse draws lazily, while the response streams, so a renderer error would cut the
+    // response off (an empty reply, a 500 in the logs) where no catch sees it. Draw it here
+    // instead, and if the name can't be drawn (letters the renderer chokes on), use the username.
+    let png: ArrayBuffer;
+    try {
+      png = await new ImageResponse(card(visualOrder(`${profile.firstName} ${profile.lastName}`)), options).arrayBuffer();
+    } catch (err) {
+      console.error(`share-image: couldn't draw the name of @${profile.username}, using the username`, err);
+      png = await new ImageResponse(card(profile.username), options).arrayBuffer();
+    }
+    return new Response(png, {
+      headers: {
+        "Content-Type": "image/png",
+        // Signed-in viewers may see more than the public card, so only cache the public one.
+        "Cache-Control": viewer ? "private, no-store" : "public, max-age=600, s-maxage=600",
+      },
+    });
   } catch (err) {
     return errorResponse(err);
   }
