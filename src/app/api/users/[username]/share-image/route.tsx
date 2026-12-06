@@ -7,6 +7,7 @@ import { notFound } from "@/server/http/errors";
 import { errorResponse } from "@/server/http/handler";
 import { MAP_H, MAP_W, worldMapSvg } from "@/server/share/map-svg";
 import { getProfileShare, shareSummary } from "@/server/share/profile-share";
+import { SHARE_FONT, shareFonts } from "@/server/share/fonts";
 
 /**
  * A 1200×630 share card: name, travel stats and the colored world map. It's the
@@ -33,7 +34,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ username: stri
 
     return new ImageResponse(
       (
-        <div style={{ width: WIDTH, height: HEIGHT, display: "flex", flexDirection: "column", background: "linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 100%)", padding: "44px 56px 28px", fontFamily: "sans-serif" }}>
+        <div style={{ width: WIDTH, height: HEIGHT, display: "flex", flexDirection: "column", background: "linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 100%)", padding: "44px 56px 28px", fontFamily: SHARE_FONT }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
             <div style={{ display: "flex", flexDirection: "column", maxWidth: 820 }}>
               <div style={{ fontSize: 56, fontWeight: 700, color: "#0c4a6e", lineHeight: 1.1 }}>
@@ -63,6 +64,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ username: stri
       {
         width: WIDTH,
         height: HEIGHT,
+        fonts: shareFonts(),
         // Signed-in viewers may see more than the public card, so only cache the public one.
         headers: { "Cache-Control": viewer ? "private, no-store" : "public, max-age=600, s-maxage=600" },
       },

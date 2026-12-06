@@ -5,6 +5,7 @@ import { ImageResponse } from "next/og";
 import facts from "@/data/country-facts.json";
 import { getCountryBySlug, nameInSentence } from "@/lib/countries";
 import { DARK_MAP_COLORS, MAP_H, MAP_W, worldMapSvg } from "@/server/share/map-svg";
+import { SHARE_FONT, shareFonts } from "@/server/share/fonts";
 
 /**
  * A country's locator map: the world with the country colored in and circled, so even a tiny island
@@ -15,19 +16,6 @@ import { DARK_MAP_COLORS, MAP_H, MAP_W, worldMapSvg } from "@/server/share/map-s
 export const LOCATOR_SIZE = { width: 1200, height: 630 };
 
 const MAP_WIDTH = 1000;
-
-// The site's font (Plus Jakarta Sans, public/fonts, OFL), in the weights the image uses.
-const FONT_WEIGHTS = { 600: "SemiBold", 700: "Bold", 800: "ExtraBold" } as const;
-let fonts: { name: string; data: Buffer; weight: 600 | 700 | 800; style: "normal" }[] | undefined;
-function jakarta() {
-  fonts ??= Object.entries(FONT_WEIGHTS).map(([weight, file]) => ({
-    name: "Plus Jakarta Sans",
-    data: readFileSync(join(process.cwd(), `public/fonts/PlusJakartaSans-${file}.ttf`)),
-    weight: Number(weight) as 600 | 700 | 800,
-    style: "normal" as const,
-  }));
-  return fonts;
-}
 
 // The Sky theme's colors (globals.css), light and dark.
 const THEMES = {
@@ -43,7 +31,7 @@ export function countryLocatorImage(slug: string, theme: keyof typeof THEMES) {
   const mark = `data:image/png;base64,${readFileSync(join(process.cwd(), "public/brand/tripfolio-mark.png")).toString("base64")}`;
   return new ImageResponse(
     (
-      <div style={{ width: 1200, height: 630, display: "flex", flexDirection: "column", background: t.bg, padding: "40px 56px 24px", fontFamily: "Plus Jakarta Sans" }}>
+      <div style={{ width: 1200, height: 630, display: "flex", flexDirection: "column", background: t.bg, padding: "40px 56px 24px", fontFamily: SHARE_FONT }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div style={{ display: "flex", flexDirection: "column", maxWidth: 820 }}>
             <div style={{ fontSize: 54, fontWeight: 700, color: t.title, lineHeight: 1.1 }}>
@@ -65,6 +53,6 @@ export function countryLocatorImage(slug: string, theme: keyof typeof THEMES) {
         </div>
       </div>
     ),
-    { ...LOCATOR_SIZE, fonts: jakarta() },
+    { ...LOCATOR_SIZE, fonts: shareFonts() },
   );
 }

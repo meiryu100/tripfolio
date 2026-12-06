@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { getAllPosts, getPost } from "@/server/blog";
+import { SHARE_FONT, shareFonts } from "@/server/share/fonts";
 
 /** Link preview for a blog post: its title on the brand background. */
 
@@ -19,7 +20,7 @@ export default async function OpengraphImage({ params }: { params: Promise<{ slu
   const title = post?.title ?? "Tripfolio blog";
   return new ImageResponse(
     (
-      <div style={{ width: 1200, height: 630, display: "flex", flexDirection: "column", justifyContent: "space-between", background: "linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 100%)", padding: "56px 64px", fontFamily: "sans-serif" }}>
+      <div style={{ width: 1200, height: 630, display: "flex", flexDirection: "column", justifyContent: "space-between", background: "linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 100%)", padding: "56px 64px", fontFamily: SHARE_FONT }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <img src={mark} height={56} alt="" />
           <div style={{ display: "flex", fontSize: 34, fontWeight: 800, color: "#003180" }}>
@@ -31,6 +32,6 @@ export default async function OpengraphImage({ params }: { params: Promise<{ slu
         <div style={{ display: "flex", justifyContent: "flex-end", fontSize: 24, color: "#475569" }}>trip-folio.com/blog</div>
       </div>
     ),
-    size,
+    { ...size, fonts: shareFonts() },
   );
 }
