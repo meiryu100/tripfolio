@@ -13,12 +13,14 @@ import type { CountryStatus } from "@/lib/types";
 /**
  * The world map as a standalone SVG string, for images rendered on the server
  * (share cards). Same projection and regions treatment (US states, Canadian provinces, ...) as the in-app map, with
- * the light theme's colors baked in since there's no CSS here.
+ * colors baked in since there's no CSS here: the light theme's by default, or DARK_MAP_COLORS.
  */
 
 export const MAP_W = 960;
 
-const COLORS = {
+export type MapColors = typeof LIGHT_MAP_COLORS;
+
+const LIGHT_MAP_COLORS = {
   visited: "#10b981",
   wishlist: "#f97316",
   land: "#d6e6f2",
@@ -27,6 +29,17 @@ const COLORS = {
   visitedTint: "#7dd2bf",
   wishlistTint: "#e6b28f",
   marker: "#0369a1",
+};
+
+/** The dark theme's map colors (globals.css .dark), as hex since the image renderer has no oklch. */
+export const DARK_MAP_COLORS: MapColors = {
+  visited: "#36a67e",
+  wishlist: "#f2995e",
+  land: "#22344f",
+  border: "#13213a",
+  visitedTint: "#3d8468",
+  wishlistTint: "#bf7b54",
+  marker: "#9cc0ff",
 };
 
 const topo = world as unknown as Topology<{ countries: GeometryCollection }>;
@@ -51,19 +64,24 @@ const REGION_SHAPES = [
  * `marker` ([lat, lng]) adds a ring around one spot, so a small country (Tuvalu, Malta) can still be
  * found on a map this size.
  */
-export function worldMapSvg(statuses: Record<string, CountryStatus>, regionStatuses: Record<string, CountryStatus> = {}, marker?: [number, number]) {
-  const fill = (s: CountryStatus | undefined) => (s === "visited" ? COLORS.visited : s === "wishlist" ? COLORS.wishlist : COLORS.land);
+export function worldMapSvg(
+  statuses: Record<string, CountryStatus>,
+  regionStatuses: Record<string, CountryStatus> = {},
+  marker?: [number, number],
+  colors: MapColors = LIGHT_MAP_COLORS,
+) {
+  const fill = (s: CountryStatus | undefined) => (s === "visited" ? colors.visited : s === "wishlist" ? colors.wishlist : colors.land);
   const regionFill = (code: string, country: string) => {
     const own = regionStatuses[code];
     if (own) return fill(own);
     const c = statuses[country];
-    return c === "visited" ? COLORS.visitedTint : c === "wishlist" ? COLORS.wishlistTint : COLORS.land;
+    return c === "visited" ? colors.visitedTint : c === "wishlist" ? colors.wishlistTint : colors.land;
   };
   const shapes = [
     ...COUNTRY_SHAPES.map(({ code, d }) => `<path d="${d}" fill="${fill(statuses[code])}"/>`),
     ...REGION_SHAPES.map(({ code, country, d }) => `<path d="${d}" fill="${regionFill(code, country)}"/>`),
   ].join("");
   const point = marker && projection([marker[1], marker[0]]);
-  const ring = point ? `<circle cx="${point[0].toFixed(1)}" cy="${point[1].toFixed(1)}" r="14" fill="none" stroke="${COLORS.marker}" stroke-width="3"/>` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAP_W} ${MAP_H}" width="${MAP_W}" height="${MAP_H}"><g stroke="${COLORS.border}" stroke-width="0.5" stroke-linejoin="round">${shapes}</g>${ring}</svg>`;
+  const ring = point ? `<circle cx="${point[0].toFixed(1)}" cy="${point[1].toFixed(1)}" r="14" fill="none" stroke="${colors.marker}" stroke-width="3"/>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAP_W} ${MAP_H}" width="${MAP_W}" height="${MAP_H}"><g stroke="${colors.border}" stroke-width="0.5" stroke-linejoin="round">${shapes}</g>${ring}</svg>`;
 }
