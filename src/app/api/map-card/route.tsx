@@ -7,6 +7,7 @@ import { encodeSharedMap, parseSharedMap } from "@/lib/map-share";
 import { route } from "@/server/http/handler";
 import { MAP_H, MAP_W, worldMapSvg } from "@/server/share/map-svg";
 import { shareSummary } from "@/server/share/profile-share";
+import { SHARE_FONT, shareFonts } from "@/server/share/fonts";
 
 /**
  * A 1200×630 share card for a map made without an account: the picks come from the URL
@@ -40,7 +41,7 @@ export const GET = route({ auth: false, limit: { max: 30, window: 60 } }, async 
 
   return new ImageResponse(
     (
-      <div style={{ width: WIDTH, height: HEIGHT, display: "flex", flexDirection: "column", background: "linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 100%)", padding: "44px 56px 28px", fontFamily: "sans-serif" }}>
+      <div style={{ width: WIDTH, height: HEIGHT, display: "flex", flexDirection: "column", background: "linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 100%)", padding: "44px 56px 28px", fontFamily: SHARE_FONT }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div style={{ display: "flex", flexDirection: "column", maxWidth: 820 }}>
             <div style={{ fontSize: 56, fontWeight: 700, color: "#0c4a6e", lineHeight: 1.1 }}>My travel map</div>
@@ -67,6 +68,7 @@ export const GET = route({ auth: false, limit: { max: 30, window: 60 } }, async 
     {
       width: WIDTH,
       height: HEIGHT,
+      fonts: shareFonts(),
       // The same URL always gives the same card, so it can be cached publicly.
       headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400" },
     },
