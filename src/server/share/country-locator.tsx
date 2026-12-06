@@ -16,6 +16,19 @@ export const LOCATOR_SIZE = { width: 1200, height: 630 };
 
 const MAP_WIDTH = 1000;
 
+// The site's font (Plus Jakarta Sans, public/fonts, OFL), in the weights the image uses.
+const FONT_WEIGHTS = { 600: "SemiBold", 700: "Bold", 800: "ExtraBold" } as const;
+let fonts: { name: string; data: Buffer; weight: 600 | 700 | 800; style: "normal" }[] | undefined;
+function jakarta() {
+  fonts ??= Object.entries(FONT_WEIGHTS).map(([weight, file]) => ({
+    name: "Plus Jakarta Sans",
+    data: readFileSync(join(process.cwd(), `public/fonts/PlusJakartaSans-${file}.ttf`)),
+    weight: Number(weight) as 600 | 700 | 800,
+    style: "normal" as const,
+  }));
+  return fonts;
+}
+
 // The Sky theme's colors (globals.css), light and dark.
 const THEMES = {
   light: { bg: "linear-gradient(170deg, #ffffff 0%, #f1f6fd 100%)", title: "#11233f", sub: "#1a5bc4", trip: "#003180", folio: "#06a6f2", map: undefined },
@@ -30,7 +43,7 @@ export function countryLocatorImage(slug: string, theme: keyof typeof THEMES) {
   const mark = `data:image/png;base64,${readFileSync(join(process.cwd(), "public/brand/tripfolio-mark.png")).toString("base64")}`;
   return new ImageResponse(
     (
-      <div style={{ width: 1200, height: 630, display: "flex", flexDirection: "column", background: t.bg, padding: "40px 56px 24px", fontFamily: "sans-serif" }}>
+      <div style={{ width: 1200, height: 630, display: "flex", flexDirection: "column", background: t.bg, padding: "40px 56px 24px", fontFamily: "Plus Jakarta Sans" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div style={{ display: "flex", flexDirection: "column", maxWidth: 820 }}>
             <div style={{ fontSize: 54, fontWeight: 700, color: t.title, lineHeight: 1.1 }}>
@@ -52,6 +65,6 @@ export function countryLocatorImage(slug: string, theme: keyof typeof THEMES) {
         </div>
       </div>
     ),
-    LOCATOR_SIZE,
+    { ...LOCATOR_SIZE, fonts: jakarta() },
   );
 }
