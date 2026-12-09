@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { MAP_H, MAP_W, worldMapSvg } from "@/server/share/map-svg";
+import { mapImageSize, worldMapSvg } from "@/server/share/map-svg";
 import type { CountryStatus } from "@/lib/types";
 import { SHARE_FONT, shareFonts } from "@/server/share/fonts";
 
@@ -16,7 +16,8 @@ const SAMPLE: Record<string, CountryStatus> = Object.fromEntries([
   ...["AR", "NZ", "ZA", "IN", "NO", "ID", "KE"].map((c) => [c, "wishlist"]),
 ]);
 
-const MAP_WIDTH = 900;
+// The map must fit under the title and the subtitle, so its height is capped too.
+const MAP_SIZE = mapImageSize(900, 350);
 
 export default function OpengraphImage() {
   const mark = `data:image/png;base64,${readFileSync(join(process.cwd(), "public/brand/tripfolio-mark.png")).toString("base64")}`;
@@ -37,7 +38,7 @@ export default function OpengraphImage() {
           </div>
         </div>
         <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <img src={`data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`} width={MAP_WIDTH} height={Math.round((MAP_WIDTH * MAP_H) / MAP_W)} alt="" />
+          <img src={`data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`} width={MAP_SIZE.width} height={MAP_SIZE.height} alt="" />
         </div>
         <div style={{ display: "flex", justifyContent: "flex-end", fontSize: 22, color: "#475569" }}>trip-folio.com</div>
       </div>

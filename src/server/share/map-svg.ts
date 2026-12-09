@@ -48,6 +48,12 @@ const fc = feature(topo, topo.objects.countries) as FeatureCollection<Geometry>;
 const fitted = worldProjection().fitWidth(MAP_W - 8, fc);
 const [[, top], [, bottom]] = geoPath(fitted).bounds(fc);
 export const MAP_H = Math.ceil(bottom - top) + 8;
+
+/** Size of the map image inside a share card: as wide as `maxWidth`, but never taller than `maxHeight`. */
+export function mapImageSize(maxWidth: number, maxHeight: number) {
+  const width = Math.min(maxWidth, Math.floor((maxHeight * MAP_W) / MAP_H));
+  return { width, height: Math.round((width * MAP_H) / MAP_W) };
+}
 const projection = fitted.fitExtent([[4, 4], [MAP_W - 4, MAP_H - 4]], fc);
 // One decimal is plenty at share-card size and keeps the SVG small.
 const path = geoPath(projection).digits(1);

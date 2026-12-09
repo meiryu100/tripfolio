@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import facts from "@/data/country-facts.json";
 import { getCountryBySlug, nameInSentence } from "@/lib/countries";
-import { DARK_MAP_COLORS, MAP_H, MAP_W, worldMapSvg } from "@/server/share/map-svg";
+import { DARK_MAP_COLORS, mapImageSize, worldMapSvg } from "@/server/share/map-svg";
 import { SHARE_FONT, shareFonts } from "@/server/share/fonts";
 
 /**
@@ -15,7 +15,8 @@ import { SHARE_FONT, shareFonts } from "@/server/share/fonts";
 
 export const LOCATOR_SIZE = { width: 1200, height: 630 };
 
-const MAP_WIDTH = 1000;
+// The map must fit under a 2-line title and the subtitle, so its height is capped too.
+const MAP_SIZE = mapImageSize(1000, 390);
 
 // The Sky theme's colors (globals.css), light and dark.
 const THEMES = {
@@ -49,7 +50,7 @@ export function countryLocatorImage(slug: string, theme: keyof typeof THEMES) {
         </div>
         <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center" }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- rendered by ImageResponse, not the browser */}
-          <img src={`data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`} width={MAP_WIDTH} height={Math.round((MAP_WIDTH * MAP_H) / MAP_W)} alt="" />
+          <img src={`data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`} width={MAP_SIZE.width} height={MAP_SIZE.height} alt="" />
         </div>
       </div>
     ),
