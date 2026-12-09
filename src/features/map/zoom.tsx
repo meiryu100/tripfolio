@@ -2,7 +2,7 @@
 
 import { select } from "d3-selection";
 import "d3-transition";
-import { zoom as d3zoom, zoomIdentity, type ZoomBehavior } from "d3-zoom";
+import { zoom as d3zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from "d3-zoom";
 import { Maximize2, Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { isPhone } from "@/lib/app-home";
@@ -21,8 +21,10 @@ export function useMapZoom(
   enabled = true,
   maxScale = 10,
   phoneScale = 1,
+  resetToStart = false,
 ) {
   const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
+  const startRef = useRef<ZoomTransform>(zoomIdentity);
   const [zoomed, setZoomed] = useState(false);
   const { width, height } = size;
 
@@ -46,8 +48,10 @@ export function useMapZoom(
     zoomRef.current = z;
     // d3-zoom sets touch-action:none inline; drop it so the page can still scroll.
     const sel = select(svg.current).call(z).style("touch-action", null);
+    startRef.current = zoomIdentity;
     if (phoneScale > 1 && isPhone()) {
-      sel.call(z.transform, zoomIdentity.translate(width / 2, height / 2).scale(phoneScale).translate(-width / 2, -height / 2));
+      startRef.current = zoomIdentity.translate(width / 2, height / 2).scale(phoneScale).translate(-width / 2, -height / 2);
+      sel.call(z.transform, startRef.current);
     }
     return () => {
       sel.on(".zoom", null);
@@ -61,7 +65,7 @@ export function useMapZoom(
     },
     reset: () => {
       if (svg.current && zoomRef.current)
-        select(svg.current).transition().duration(300).call(zoomRef.current.transform, zoomIdentity);
+        select(svg.current).transition().duration(300).call(zoomRef.current.transform, resetToStart ? startRef.current : zoomIdentity);
     },
   };
 }
