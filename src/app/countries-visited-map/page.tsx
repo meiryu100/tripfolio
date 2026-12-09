@@ -2,6 +2,7 @@ import { Camera, Flag, Globe2, Lock, Medal, Share2, Trophy, Users } from "lucide
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonClass } from "@/components/button-class";
+import { HeaderAuthButtons } from "@/components/header-auth-buttons";
 import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 import { DemoMap } from "@/features/landing/demo-map";
@@ -86,15 +87,8 @@ export default function CountriesVisitedMapPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(app, faqJsonLd, breadcrumbs(["Countries visited map", "/countries-visited-map"])) }} />
       <header className="glass sticky top-0 z-30 border-b border-border/60">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Logo />
-          <div className="flex items-center gap-1">
-            <Link href="/login" className={buttonClass("ghost", "md")}>
-              Log In
-            </Link>
-            <Link href="/register" className={buttonClass("primary", "md", "hidden sm:inline-flex")}>
-              Get Started
-            </Link>
-          </div>
+          <Logo className="shrink-0" />
+          <HeaderAuthButtons />
         </div>
       </header>
 

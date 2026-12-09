@@ -1,6 +1,5 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { buttonClass } from "@/components/button-class";
+import { HeaderAuthButtons } from "@/components/header-auth-buttons";
 import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -10,15 +9,8 @@ export function BlogShell({ children, wide = false }: { children: ReactNode; wid
     <div className="min-h-dvh overflow-x-clip">
       <header className="glass sticky top-0 z-30 border-b border-border/60">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Logo />
-          <div className="flex items-center gap-1">
-            <Link href="/login" className={buttonClass("ghost", "md")}>
-              Log In
-            </Link>
-            <Link href="/register" className={buttonClass("primary", "md", "hidden sm:inline-flex")}>
-              Get Started
-            </Link>
-          </div>
+          <Logo className="shrink-0" />
+          <HeaderAuthButtons />
         </div>
       </header>
 

@@ -52,18 +52,19 @@ export function LandingPage() {
     <div className="min-h-dvh overflow-x-clip">
       <header className="sticky top-0 z-30 bg-[color-mix(in_oklab,var(--bg-top)_82%,transparent)] backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Logo />
+          <Logo className="shrink-0" />
           {me ? (
             <Link href="/home" className={buttonClass("primary", "md")}>
               Open my world
             </Link>
           ) : (
-            <div className="flex items-center gap-2">
-              <Link href="/login" onClick={() => trackClick("login_header")} className={buttonClass("secondary", "md")}>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <Link href="/login" onClick={() => trackClick("login_header")} className={buttonClass("secondary", "md", "h-10 px-3.5 sm:h-11 sm:px-5")}>
                 Log In
               </Link>
-              <Link href="/register" onClick={() => trackClick("get_started_header")} className={buttonClass("primary", "md", "hidden sm:inline-flex")}>
-                Get Started
+              <Link href="/register" onClick={() => trackClick("get_started_header")} className={buttonClass("primary", "md", "h-10 px-3.5 sm:h-11 sm:px-5")}>
+                <span className="sm:hidden">Start</span>
+                <span className="hidden sm:inline">Get Started</span>
               </Link>
             </div>
           )}
