@@ -8,6 +8,7 @@ import { CountUp, Reveal } from "@/components/motion";
 import { Button, ErrorState, Skeleton, buttonClass } from "@/components/ui";
 import { useMe } from "@/features/auth/api";
 import { useUserMap } from "@/features/map/api";
+import { InviteCard } from "@/features/share/share";
 import { flatten } from "@/features/social/api";
 import { computeStats } from "@/features/stats/compute";
 import { recapYear, yearInTravel } from "@/features/stats/year-in-travel";
@@ -124,6 +125,13 @@ export default function YearInTravelPage() {
               All my trips
             </Link>
           </div>
+
+          <InviteCard
+            username={me.username}
+            title="Invite a friend to compare years"
+            description="Send your link: they join, see your map, and you can compare your travel years. Anyone who joins from your link follows you automatically."
+            text={`Join me on Tripfolio and let's compare our ${YEAR} in travel 🌍`}
+          />
         </div>
       )}
     </Page>
