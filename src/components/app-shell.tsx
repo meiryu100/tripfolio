@@ -68,6 +68,33 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
   }, [unreadMessages]);
 
+  // Phones: the bottom bar slides away while scrolling down and returns on any scroll up (like Instagram).
+  const [navHidden, setNavHidden] = useState(false);
+  const [navPath, setNavPath] = useState(pathname);
+  if (navPath !== pathname) {
+    setNavPath(pathname);
+    setNavHidden(false);
+  }
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const atTop = y <= 8;
+      const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 8;
+      if (atTop || atBottom) {
+        setNavHidden(false);
+        lastY = y;
+        return;
+      }
+      const delta = y - lastY;
+      if (Math.abs(delta) < 6) return; // ignore small jitters
+      setNavHidden(delta > 0);
+      lastY = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   // ⌘K / Ctrl+K opens global search.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -149,7 +176,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile: a floating white pill; the current section is a solid blue pill with its name */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex h-16 items-center justify-between rounded-full bg-surface px-2.5 shadow-float md:hidden dark:border dark:border-border"
+        inert={navHidden}
+        className={cn(
+          "fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex h-16 items-center justify-between rounded-full bg-surface px-2.5 shadow-float transition-transform duration-300 ease-out motion-reduce:transition-none md:hidden dark:border dark:border-border",
+          navHidden && "translate-y-[calc(100%+1.5rem+env(safe-area-inset-bottom))]",
+        )}
       >
         {BOTTOM.map(({ href, label, icon: Icon }) => {
           const active = href === "/profile" ? profileActive || isActive(pathname, "/settings") : isActive(pathname, href);
