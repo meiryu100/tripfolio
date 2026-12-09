@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { buttonClass } from "@/components/button-class";
 import { CookieSettingsButton } from "@/components/cookie-consent";
+import { HeaderAuthButtons } from "@/components/header-auth-buttons";
 import { Logo } from "@/components/logo";
 
 export const LEGAL_UPDATED = "October 26, 2026";
@@ -30,15 +30,8 @@ export function LegalPage({
     <div className="min-h-dvh overflow-x-clip">
       <header className="glass sticky top-0 z-30 border-b border-border/60">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Logo />
-          <div className="flex items-center gap-1">
-            <Link href="/login" className={buttonClass("ghost", "sm")}>
-              Log In
-            </Link>
-            <Link href="/register" className={buttonClass("primary", "sm", "hidden sm:inline-flex")}>
-              Get Started
-            </Link>
-          </div>
+          <Logo className="shrink-0" />
+          <HeaderAuthButtons />
         </div>
       </header>
 
