@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { computeStats } from "@/features/stats/compute";
 import { encodeSharedMap, parseSharedMap } from "@/lib/map-share";
 import { route } from "@/server/http/handler";
-import { MAP_H, MAP_W, worldMapSvg } from "@/server/share/map-svg";
+import { mapImageSize, worldMapSvg } from "@/server/share/map-svg";
 import { shareSummary } from "@/server/share/profile-share";
 import { SHARE_FONT, shareFonts } from "@/server/share/fonts";
 
@@ -18,7 +18,8 @@ const mark = `data:image/png;base64,${readFileSync(join(process.cwd(), "public/b
 
 const WIDTH = 1200;
 const HEIGHT = 630;
-const MAP_WIDTH = 940;
+// The map must fit under the title and the subtitle, so its height is capped too.
+const MAP_SIZE = mapImageSize(940, 350);
 
 // Each distinct URL is a fresh render, so this route has a lower limit than other reads.
 export const GET = route({ auth: false, limit: { max: 30, window: 60 } }, async ({ req }) => {
@@ -58,7 +59,7 @@ export const GET = route({ auth: false, limit: { max: 30, window: 60 } }, async 
         </div>
         <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center" }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- rendered by ImageResponse, not the browser */}
-          <img src={`data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`} width={MAP_WIDTH} height={Math.round((MAP_WIDTH * MAP_H) / MAP_W)} alt="" />
+          <img src={`data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`} width={MAP_SIZE.width} height={MAP_SIZE.height} alt="" />
         </div>
         <div style={{ display: "flex", justifyContent: "flex-end", fontSize: 22, color: "#475569" }}>
           <span>trip-folio.com</span>
