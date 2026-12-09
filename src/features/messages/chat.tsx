@@ -6,7 +6,7 @@ import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { Avatar, Button, EmptyState, ErrorState, NotFound, Spinner, buttonClass } from "@/components/ui";
+import { Avatar, Button, EmptyState, ErrorState, NotFound, Spinner, buttonClass, useBackToClose } from "@/components/ui";
 import { meKey, useMe } from "@/features/auth/api";
 import { ApiError, errorMessage } from "@/lib/api-client";
 import type { Chat, Message, UserSummary } from "@/lib/types";
@@ -419,6 +419,7 @@ function PhotoViewer({
   onUnsend: () => void;
   onReport: () => void;
 }) {
+  useBackToClose(true, onClose);
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);

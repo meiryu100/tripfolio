@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import { Page } from "@/components/app-shell";
 import { BackLink } from "@/components/cards";
 import { Photo, TripCover } from "@/components/photo";
-import { Avatar, Button, ErrorState, NotFound, Skeleton } from "@/components/ui";
+import { Avatar, Button, ErrorState, NotFound, Skeleton, useBackToClose } from "@/components/ui";
 import { useMe } from "@/features/auth/api";
 import { useTrip } from "@/features/trips/api";
 import { ApiError } from "@/lib/api-client";
@@ -209,6 +209,7 @@ function Lightbox({
   onClose: () => void;
 }) {
   const n = photos.length;
+  useBackToClose(true, onClose);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
