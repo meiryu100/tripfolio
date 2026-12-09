@@ -121,6 +121,7 @@ export function WorldMap({
   regionStatuses,
   onSelectRegion,
   phoneZoom,
+  pageScroll = false,
   className,
 }: {
   statuses: Record<string, CountryStatus>;
@@ -135,6 +136,11 @@ export function WorldMap({
   photoCountries?: string[];
   /** Open zoomed in this much on phones (the full-screen /map page). */
   phoneZoom?: number;
+  /**
+   * For a map inside a scrolling page: one finger dragging vertically always scrolls the page (even when zoomed),
+   * and "reset" returns to the phone starting zoom instead of the whole world.
+   */
+  pageScroll?: boolean;
   className?: string;
 }) {
   const pulse = useUI((s) => s.pulse);
@@ -147,7 +153,7 @@ export function WorldMap({
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<SVGGElement>(null);
   const [hover, setHover] = useState<{ code: string; x: number; y: number } | null>(null);
-  const { zoomed, zoomBy, reset } = useMapZoom(svg, g, { width: W, height: H }, zoomable, undefined, phoneZoom);
+  const { zoomed, zoomBy, reset } = useMapZoom(svg, g, { width: W, height: H }, zoomable, undefined, phoneZoom, pageScroll);
 
   const codeFrom = (target: EventTarget) => (target as Element).getAttribute?.("data-code");
 
@@ -156,7 +162,7 @@ export function WorldMap({
       <svg
         ref={svg}
         viewBox={`0 0 ${W} ${H}`}
-        className={cn("block h-full w-full touch-pan-y", zoomable && zoomed && "touch-none")}
+        className={cn("block h-full w-full touch-pan-y", zoomable && zoomed && !pageScroll && "touch-none")}
         role="img"
         aria-label="World map"
         onClick={(e) => {

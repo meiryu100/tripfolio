@@ -18,6 +18,9 @@ import { saveDemoPicks } from "./demo-picks";
 
 const NEXT: Record<string, CountryStatus | undefined> = { none: "visited", visited: "wishlist", wishlist: undefined };
 
+/** On phones the demo opens as if "+" was pressed twice (1.6 × 1.6), so countries are big enough to tap. */
+const DEMO_PHONE_ZOOM = 2.56;
+
 const noSubscribe = () => () => {};
 
 /** `?want=JP` (from a public country page): that country starts as "Want to visit". Null on the server. */
@@ -89,6 +92,8 @@ export function DemoMap() {
         regionStatuses={regions}
         onSelectRegion={toggleRegion}
         legend={false}
+        phoneZoom={DEMO_PHONE_ZOOM}
+        pageScroll
         className="aspect-[4/3] w-full sm:aspect-[16/9]"
       />
       <MapLegend plain className="mt-2 w-fit" />
