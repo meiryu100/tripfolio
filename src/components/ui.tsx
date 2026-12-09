@@ -260,6 +260,53 @@ export function NotFound({ title, body }: { title: string; body?: string }) {
 // Open sheets, innermost last — only the top one reacts to Escape.
 const sheetStack: symbol[] = [];
 
+// History entry ids pushed by open overlays, innermost last (see useBackToClose).
+const backStack: string[] = [];
+const BACK_KEY = "tfOverlay";
+let backCounter = 0;
+
+/**
+ * While `active`, the phone's Back button (or a swipe back) closes the overlay instead of leaving the
+ * page: opening pushes one history entry, popping it calls `onClose`. When the overlay closes any other
+ * way, its entry is removed again so Back works as usual.
+ */
+export function useBackToClose(active: boolean, onClose: () => void) {
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
+
+  useEffect(() => {
+    if (!active) return;
+    const id = `o${++backCounter}`;
+    let gone = false;
+    // Keep Next's own history state, or its popstate handler would reload the page.
+    window.history.pushState({ ...window.history.state, [BACK_KEY]: id }, "", window.location.href);
+    backStack.push(id);
+
+    const onPop = () => {
+      if (gone) return;
+      // Our entry is gone when we landed below it: on a lower overlay's entry, or on none.
+      const landed = backStack.indexOf(window.history.state?.[BACK_KEY]);
+      if (backStack.indexOf(id) > landed) {
+        gone = true;
+        backStack.splice(backStack.indexOf(id), 1);
+        closeRef.current();
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      if (gone) return;
+      backStack.splice(backStack.indexOf(id), 1);
+      // Closed by X / Save / Escape: drop our entry, unless a navigation already moved on.
+      setTimeout(() => {
+        if (window.history.state?.[BACK_KEY] === id) window.history.back();
+      }, 0);
+    };
+  }, [active]);
+}
+
 /** Centered dialog on desktop, bottom sheet on mobile. */
 export function Sheet({
   open,
@@ -287,6 +334,7 @@ export function Sheet({
   useEffect(() => {
     closeRef.current = onClose;
   });
+  useBackToClose(open, () => closeRef.current());
 
   useEffect(() => {
     if (!open) return;
