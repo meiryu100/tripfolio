@@ -37,11 +37,12 @@ export async function GET(_req: Request, ctx: { params: Promise<{ username: stri
     const card = (title: string) => (
       <div style={{ width: WIDTH, height: HEIGHT, display: "flex", flexDirection: "column", background: "linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 100%)", padding: "44px 56px 28px", fontFamily: SHARE_FONT }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-          <div style={{ display: "flex", flexDirection: "column", maxWidth: 820 }}>
-            <div style={{ fontSize: 56, fontWeight: 700, color: "#0c4a6e", lineHeight: 1.1 }}>{title}</div>
+          <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0, maxWidth: 820, marginRight: 24 }}>
+            {/* break-all: satori won't break a long unbroken name; two lines max so the map keeps its room. */}
+            <div style={{ display: "flex", fontSize: 56, fontWeight: 700, color: "#0c4a6e", lineHeight: 1.1, wordBreak: "break-all", maxHeight: 124, overflow: "hidden" }}>{title}</div>
             <div style={{ marginTop: 14, fontSize: 30, color: "#0369a1", fontWeight: 600 }}>{line}</div>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- rendered by ImageResponse, not the browser */}
             <img src={mark} height={56} alt="" />
             {/* Satori leaves a gap between text runs; pull the second one back. */}
