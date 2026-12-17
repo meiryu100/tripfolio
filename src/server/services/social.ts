@@ -21,8 +21,15 @@ export async function follow(viewerId: string, username: string): Promise<Relati
   });
   if (!existing) {
     const status = target.isPrivate ? "PENDING" : "ACCEPTED";
-    await db.insert(schema.follows).values({ followerId: viewerId, followingId: target.id, status });
-    await notify({ userId: target.id, actorUserId: viewerId, type: status === "PENDING" ? "FOLLOW_REQUEST" : "FOLLOW" });
+    // Two requests at once can both see "no row": the loser's insert is a no-op and sends no notification.
+    const [created] = await db
+      .insert(schema.follows)
+      .values({ followerId: viewerId, followingId: target.id, status })
+      .onConflictDoNothing()
+      .returning();
+    if (created) {
+      await notify({ userId: target.id, actorUserId: viewerId, type: status === "PENDING" ? "FOLLOW_REQUEST" : "FOLLOW" });
+    }
   }
   return getRelationship(viewerId, target.id);
 }
