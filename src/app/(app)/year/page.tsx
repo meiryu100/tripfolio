@@ -16,6 +16,7 @@ import { useUserTrips } from "@/features/trips/api";
 import { getCountry } from "@/lib/countries";
 import { openTripEditor, toast } from "@/lib/ui";
 import { plural } from "@/lib/utils";
+import { sharedYearPath } from "@/lib/year-share";
 
 /** "Your 2026 in travel": a recap of the year's dated trips, to look at and share (backlog #18). */
 
@@ -41,8 +42,15 @@ export default function YearInTravelPage() {
   async function share() {
     const text = `My ${YEAR} in travel: ${plural(recap.countries.length, "country", "countries")}, ${plural(recap.trips.length, "trip")}${
       recap.newCountries.length ? `, ${recap.newCountries.length} new` : ""
-    }. ${world.explored.toFixed(1)}% of the world so far. See my map on Tripfolio:`;
-    const url = `${window.location.origin}/u/${me.username}`;
+    }. Make yours on Tripfolio:`;
+    // A public card page (no account needed) with the recap's own numbers and a preview image.
+    const url = `${window.location.origin}${sharedYearPath({
+      year: YEAR,
+      countries: recap.countries,
+      newCountries: recap.newCountries.length,
+      trips: recap.trips.length,
+      days: recap.days,
+    })}`;
     try {
       if (navigator.share) await navigator.share({ title: `My ${YEAR} in travel`, text, url });
       else {
