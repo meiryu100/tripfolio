@@ -41,7 +41,7 @@ function LoginForm() {
     <AuthLayout title="Welcome back" subtitle="Log in to your world.">
       <SocialButtons />
       <form onSubmit={submit} className="grid gap-4">
-        <Input label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <Input label="Email" type="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} required />
         <div>
           <Input label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           <Link href="/forgot-password" onClick={() => trackClick("forgot_password")} className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline">

@@ -316,7 +316,7 @@ function ChangeEmailForm({ onDone }: { onDone: () => void }) {
   };
   return (
     <DialogForm title="Change Email" onClose={onDone} onSubmit={submit}>
-      <Input label="New email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={error?.field === "email" ? error.message : undefined} />
+      <Input label="New email" type="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} error={error?.field === "email" ? error.message : undefined} />
       {me.hasPassword && (
         <Input label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={error?.field === "password" ? error.message : undefined} />
       )}

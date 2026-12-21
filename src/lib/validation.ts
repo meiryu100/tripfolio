@@ -34,7 +34,12 @@ export function isReservedUsername(username: string) {
   return RESERVED_USERNAMES.has(name) || name.includes("..");
 }
 
-export const emailSchema = z.string().trim().toLowerCase().email("Enter a valid email address.").max(254);
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email("Enter a valid email address.")
+  .max(254, "Email can be up to 254 characters.");
 
 export const passwordSchema = z
   .string()
