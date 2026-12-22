@@ -25,11 +25,11 @@ import { aboutYouSchema } from "@/lib/validation";
 import mark from "../../../public/brand/tripfolio-mark.png";
 import { appHome } from "@/lib/app-home";
 
-// Welcome → visited → wishlist → "when did you go?" (only with visited countries) → about you. The map
-// comes first and the name form last (and can be skipped): people who see the map mark countries, while
-// a form up front lost some before the map.
-type Step = 0 | 1 | 2 | 3 | 4;
-const STEPS = [0, 1, 2, 3, 4];
+// Welcome → visited → "when did you go?" (only with visited countries) → about you. The map comes first and
+// the name form last (and can be skipped): people who see the map mark countries, while a form up front
+// lost some before the map. The wishlist isn't asked for here; it's filled in later, from the map.
+type Step = 0 | 1 | 2 | 3;
+const STEPS = [0, 1, 2, 3];
 
 const noSubscribe = () => () => {};
 
@@ -39,7 +39,6 @@ export default function OnboardingPage() {
   const qc = useQueryClient();
   const [step, setStep] = useState<Step>(0);
   const [visited, setVisited] = useState<string[]>([]);
-  const [wishlist, setWishlist] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
   // Countries they colored on the landing page's demo map before signing up.
@@ -71,7 +70,6 @@ export default function OnboardingPage() {
     setSaving(true);
     try {
       if (step === 1 && visited.length) await setStatuses(visited, "visited");
-      if (step === 2 && wishlist.length) await setStatuses(wishlist, "wishlist");
       setStep(afterStep(step, visited.length > 0));
     } catch (e) {
       toast(errorMessage(e), "error");
@@ -95,11 +93,11 @@ export default function OnboardingPage() {
   const start = async () => {
     if (demoCount || demo.states.length) {
       setVisited(demo.visited);
-      setWishlist(demo.wishlist);
       clearDemoPicks();
-      // States aren't shown in the pick steps, so they're saved right away.
+      // The wishlist and states aren't shown in the next steps, so they're saved right away.
       setSaving(true);
       try {
+        if (demo.wishlist.length) await setStatuses(demo.wishlist, "wishlist");
         for (const { code, status } of demo.states) {
           await api.post("/api/me/regions", { regionCode: code, status: status === "visited" ? "VISITED" : "WANT_TO_VISIT" });
         }
@@ -119,7 +117,7 @@ export default function OnboardingPage() {
             <span key={i} className={cn("h-1.5 rounded-full transition-all", i === step ? "w-6 bg-brand" : i < step ? "w-1.5 bg-brand/50" : "w-1.5 bg-border")} />
           ))}
         </div>
-        {step > 0 && step < 4 ? (
+        {step > 0 && step < 3 ? (
           <button onClick={finish} className="text-sm font-medium text-muted hover:text-fg">
             Skip all
           </button>
@@ -150,37 +148,19 @@ export default function OnboardingPage() {
         )}
 
         {step === 1 && (
-          <PickStep
-            title="Tell us where you've been."
-            subtitle="Tap every country you've visited."
-            status="visited"
+          <VisitedStep
             selected={visited}
             setSelected={setVisited}
-            locked={[]}
             onNext={next}
             saving={saving}
-            onSkip={() => setStep(2)}
+            onSkip={() => setStep(3)} // nothing was saved, so there are no years to ask about
             onImport={() => setImporting(true)}
           />
         )}
 
-        {step === 2 && (
-          <PickStep
-            title="Where do you want to go next?"
-            subtitle="Pick the places on your wishlist."
-            status="wishlist"
-            selected={wishlist}
-            setSelected={setWishlist}
-            locked={visited}
-            onNext={next}
-            saving={saving}
-            onSkip={() => setStep(afterStep(2, visited.length > 0))}
-          />
-        )}
+        {step === 2 && <YearsStep codes={visited} onDone={() => setStep(3)} />}
 
-        {step === 3 && <YearsStep codes={visited} onDone={() => setStep(4)} />}
-
-        {step === 4 && <AboutYouStep me={me} onDone={finish} finishing={saving} />}
+        {step === 3 && <AboutYouStep me={me} onDone={finish} finishing={saving} />}
 
       </main>
 
@@ -195,7 +175,7 @@ export default function OnboardingPage() {
 }
 
 /** The step after `step`; the years step is skipped when nothing was marked as visited. */
-const afterStep = (step: Step, hasVisited: boolean): Step => (step === 2 && !hasVisited ? 4 : (Math.min(4, step + 1) as Step));
+const afterStep = (step: Step, hasVisited: boolean): Step => (step === 1 && !hasVisited ? 3 : (Math.min(3, step + 1) as Step));
 
 /** One optional trip year per visited country; each year becomes a trip "Country YEAR", like the year chips. */
 function YearsStep({ codes, onDone }: { codes: string[]; onDone: () => void }) {
@@ -346,39 +326,24 @@ function Centered({ children }: { children: React.ReactNode }) {
   return <div className="animate-fade flex min-w-0 flex-1 flex-col items-center justify-center py-12 text-center">{children}</div>;
 }
 
-function PickStep({
-  title,
-  subtitle,
-  status,
+function VisitedStep({
   selected,
   setSelected,
-  locked,
   onNext,
   onSkip,
   saving,
   onImport,
 }: {
-  title: string;
-  subtitle: string;
-  status: CountryStatus;
   selected: string[];
   setSelected: (fn: (s: string[]) => string[]) => void;
-  locked: string[];
   onNext: () => void;
   onSkip: () => void;
   saving: boolean;
-  /** Shows the "fill from photos" card (visited step only). */
-  onImport?: () => void;
+  onImport: () => void;
 }) {
-  const statuses = useMemo(() => {
-    const m: Record<string, CountryStatus> = {};
-    locked.forEach((c) => (m[c] = "visited"));
-    selected.forEach((c) => (m[c] = status));
-    return m;
-  }, [selected, locked, status]);
+  const statuses = useMemo(() => Object.fromEntries(selected.map((c): [string, CountryStatus] => [c, "visited"])), [selected]);
 
   const toggle = (code: string) => {
-    if (locked.includes(code)) return;
     setSelected((s) => (s.includes(code) ? s.filter((c) => c !== code) : [...s, code]));
   };
 
@@ -386,8 +351,8 @@ function PickStep({
     <div className="animate-fade flex flex-1 flex-col">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-          <p className="mt-1 text-muted">{subtitle}</p>
+          <h1 className="text-3xl font-semibold tracking-tight">Tell us where you&apos;ve been.</h1>
+          <p className="mt-1 text-muted">Tap every country you&apos;ve visited.</p>
         </div>
         <CountrySearch
           className="w-full sm:w-72"
@@ -399,19 +364,17 @@ function PickStep({
         />
       </div>
 
-      {onImport && (
-        <button
-          onClick={onImport}
-          className="mb-4 flex min-h-12 w-full items-center gap-3 rounded-full bg-brand-soft px-5 py-2.5 text-left font-bold text-brand transition hover:shadow-soft"
-        >
-          <Camera className="size-5 shrink-0" aria-hidden />
-          <span className="min-w-0 flex-1">
-            Fill your map from your photos
-            <span className="block text-xs font-normal text-muted">Read on your device, nothing is uploaded</span>
-          </span>
-          <ArrowRight className="size-4 shrink-0" aria-hidden />
-        </button>
-      )}
+      <button
+        onClick={onImport}
+        className="mb-4 flex min-h-12 w-full items-center gap-3 rounded-full bg-brand-soft px-5 py-2.5 text-left font-bold text-brand transition hover:shadow-soft"
+      >
+        <Camera className="size-5 shrink-0" aria-hidden />
+        <span className="min-w-0 flex-1">
+          Fill your map from your photos
+          <span className="block text-xs font-normal text-muted">Read on your device, nothing is uploaded</span>
+        </span>
+        <ArrowRight className="size-4 shrink-0" aria-hidden />
+      </button>
 
       <WorldMap statuses={statuses} onSelect={toggle} className="aspect-[4/3] w-full border border-border sm:aspect-[2/1]" legend={false} />
 
@@ -425,10 +388,7 @@ function PickStep({
               <button
                 key={code}
                 onClick={() => toggle(code)}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-full py-1 pr-2 pl-2.5 text-sm font-medium",
-                  status === "visited" ? "bg-visited-soft text-visited" : "bg-wishlist-soft text-wishlist",
-                )}
+                className="flex items-center gap-1.5 rounded-full bg-visited-soft py-1 pr-2 pl-2.5 text-sm font-medium text-visited"
               >
                 {c?.flag} {c?.name} <X className="size-3.5" aria-label="Remove" />
               </button>

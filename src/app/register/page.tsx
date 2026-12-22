@@ -5,6 +5,7 @@ import { useState, useSyncExternalStore } from "react";
 import { trackClick } from "@/components/analytics";
 import { AuthLayout } from "@/components/auth-layout";
 import { InviteCard } from "@/components/invite-card";
+import { PasswordInput } from "@/components/password-input";
 import { ResendVerification } from "@/components/resend-verification";
 import { SocialButtons } from "@/components/social-buttons";
 import { Button, FormError, Input } from "@/components/ui";
@@ -20,7 +21,7 @@ function readRef() {
 
 export default function RegisterPage() {
   const register = useRegister();
-  const [form, setForm] = useState({ email: "", password: "", confirm: "" });
+  const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   // Set once the confirmation link is sent: the form gives way to "check your email".
@@ -75,8 +76,7 @@ export default function RegisterPage() {
       <SocialButtons verb="Sign up" invite={ref} />
       <form onSubmit={submit} className="grid gap-4" noValidate>
         <Input label="Email" type="email" autoComplete="email" value={form.email} onChange={set("email")} error={errors.email} />
-        <Input label="Password" type="password" autoComplete="new-password" value={form.password} onChange={set("password")} error={errors.password} hint="At least 8 characters" />
-        <Input label="Confirm password" type="password" autoComplete="new-password" value={form.confirm} onChange={set("confirm")} error={errors.confirm} />
+        <PasswordInput label="Password" autoComplete="new-password" value={form.password} onChange={set("password")} error={errors.password} hint="At least 8 characters" />
         <FormError message={formError} />
         <Button type="submit" size="lg" loading={register.isPending}>
           Create Account
