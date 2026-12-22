@@ -44,7 +44,7 @@ export function useLogin() {
 /** Sign-up only sends a confirmation link; the user is signed in by `useVerifyEmail`. */
 export function useRegister() {
   return useMutation({
-    mutationFn: (input: { email: string; password: string; confirm: string; ref?: string }) =>
+    mutationFn: (input: { email: string; password: string; ref?: string }) =>
       api.post("/api/auth/register", input),
   });
 }

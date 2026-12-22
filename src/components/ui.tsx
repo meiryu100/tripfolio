@@ -69,8 +69,8 @@ interface FieldProps {
   optional?: boolean;
 }
 
-export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & FieldProps>(
-  function Input({ label, error, hint, optional, className, id, ...props }, ref) {
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & FieldProps & { trailing?: ReactNode }>(
+  function Input({ label, error, hint, optional, className, id, trailing, ...props }, ref) {
     const autoId = useId();
     const inputId = id ?? autoId;
     return (
@@ -79,14 +79,19 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
           {label}
           {optional && <span className="text-xs font-normal text-muted">Optional</span>}
         </label>
-        <input
-          ref={ref}
-          id={inputId}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${inputId}-err` : undefined}
-          className={cn(inputClass, "h-12")}
-          {...props}
-        />
+        <div className="relative">
+          <input
+            ref={ref}
+            id={inputId}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${inputId}-err` : undefined}
+            className={cn(inputClass, "h-12")}
+            // Inline: inputClass already sets px-4, and cn doesn't merge Tailwind classes.
+            style={trailing ? { paddingInlineEnd: "3.25rem" } : undefined}
+            {...props}
+          />
+          {trailing && <div className="absolute inset-y-0 end-1 flex items-center">{trailing}</div>}
+        </div>
         {error ? (
           <p id={`${inputId}-err`} className="mt-1.5 text-sm text-danger">
             {error}
