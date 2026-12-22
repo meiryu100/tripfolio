@@ -42,6 +42,9 @@ export default function OnboardingPage() {
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
+  // Countries the photo import already made a trip for; the years step doesn't ask about them again.
+  const [tripped, setTripped] = useState<string[]>([]);
+  const undated = visited.filter((c) => !tripped.includes(c));
   // Countries they colored on the landing page's demo map before signing up.
   const demo = parseDemoPicks(useSyncExternalStore(noSubscribe, readDemoPicksRaw, () => null));
   const demoCount = demo.visited.length + demo.wishlist.length;
@@ -72,7 +75,7 @@ export default function OnboardingPage() {
     try {
       if (step === 1 && visited.length) await setStatuses(visited, "visited");
       if (step === 2 && wishlist.length) await setStatuses(wishlist, "wishlist");
-      setStep(afterStep(step, visited.length > 0));
+      setStep(afterStep(step, undated.length > 0));
     } catch (e) {
       toast(errorMessage(e), "error");
     } finally {
@@ -174,11 +177,11 @@ export default function OnboardingPage() {
             locked={visited}
             onNext={next}
             saving={saving}
-            onSkip={() => setStep(afterStep(2, visited.length > 0))}
+            onSkip={() => setStep(afterStep(2, undated.length > 0))}
           />
         )}
 
-        {step === 3 && <YearsStep codes={visited} onDone={() => setStep(4)} />}
+        {step === 3 && <YearsStep codes={undated}onDone={() => setStep(4)} />}
 
         {step === 4 && <AboutYouStep me={me} onDone={finish} finishing={saving} />}
 
@@ -188,14 +191,17 @@ export default function OnboardingPage() {
         open={importing}
         onClose={() => setImporting(false)}
         username={me.username}
-        onImported={(codes) => setVisited((v) => [...v, ...codes.filter((c) => !v.includes(c))])}
+        onImported={(codes, tripCodes) => {
+          setVisited((v) => [...v, ...codes.filter((c) => !v.includes(c))]);
+          setTripped((t) => [...t, ...tripCodes]);
+        }}
       />
     </div>
   );
 }
 
-/** The step after `step`; the years step is skipped when nothing was marked as visited. */
-const afterStep = (step: Step, hasVisited: boolean): Step => (step === 2 && !hasVisited ? 4 : (Math.min(4, step + 1) as Step));
+/** The step after `step`; the years step is skipped when there is no visited country left to ask about. */
+const afterStep = (step: Step, hasUndated: boolean): Step => (step === 2 && !hasUndated ? 4 : (Math.min(4, step + 1) as Step));
 
 /** One optional trip year per visited country; each year becomes a trip "Country YEAR", like the year chips. */
 function YearsStep({ codes, onDone }: { codes: string[]; onDone: () => void }) {

@@ -40,8 +40,11 @@ export function ImportSheet({
   open: boolean;
   onClose: () => void;
   username: string;
-  /** Called with the country codes that were added (onboarding shows them in its own list). */
-  onImported?: (codes: string[]) => void;
+  /**
+   * Called with the country codes that were added (onboarding shows them in its own list), and those that
+   * also got a trip.
+   */
+  onImported?: (codes: string[], tripCodes: string[]) => void;
 }) {
   const qc = useQueryClient();
   const map = useUserMap(username);
@@ -119,7 +122,7 @@ export function ImportSheet({
       if (pickedCountries.length) await setStatuses(pickedCountries, "visited");
       for (const regionCode of pickedRegions) await api.post("/api/me/regions", { regionCode, status: "VISITED" });
       // One trip ("Country YEAR") per newly added country, like the one-tap year chips on the country sheet.
-      let trips = 0;
+      const tripCodes: string[] = [];
       for (const code of pickedCountries) {
         const year = tripYearOf(code, scan!.countries[code]);
         if (year === null) continue;
@@ -132,7 +135,7 @@ export function ImportSheet({
           endDate: null,
           photoIds: [],
         });
-        trips += 1;
+        tripCodes.push(code);
       }
       await Promise.all([
         qc.invalidateQueries({ queryKey: ["map"] }),
@@ -142,8 +145,8 @@ export function ImportSheet({
         qc.invalidateQueries({ queryKey: regionsKey(username) }),
         qc.invalidateQueries({ queryKey: ["profile", username.toLowerCase()] }),
       ]);
-      toast(`Added ${plural(addCount, "country", "countries")} to your map${trips ? ` and ${plural(trips, "trip")}` : ""}`);
-      onImported?.([...new Set([...pickedCountries, ...pickedRegions.map((r) => r.slice(0, 2))])]);
+      toast(`Added ${plural(addCount, "country", "countries")} to your map${tripCodes.length ? ` and ${plural(tripCodes.length, "trip")}` : ""}`);
+      onImported?.([...new Set([...pickedCountries, ...pickedRegions.map((r) => r.slice(0, 2))])], tripCodes);
       // Stay open on a short "done" step with the invite card; closing resets the sheet.
       setPhase("done");
       setScan(null);
