@@ -166,7 +166,7 @@ export default function OnboardingPage() {
           />
         )}
 
-        {step === 2 && <YearsStep codes={undated} onDone={() => setStep(3)} />}
+        {step === 2 && <YearsStep codes={undated} onSaved={(code) => setTripped((t) => [...t, code])} onDone={() => setStep(3)} />}
 
         {step === 3 && <AboutYouStep me={me} onDone={finish} finishing={saving} />}
 
@@ -189,7 +189,7 @@ export default function OnboardingPage() {
 const afterStep = (step: Step, hasUndated: boolean): Step => (step === 1 && !hasUndated ? 3 : (Math.min(3, step + 1) as Step));
 
 /** One optional trip year per visited country; each year becomes a trip "Country YEAR", like the year chips. */
-function YearsStep({ codes, onDone }: { codes: string[]; onDone: () => void }) {
+function YearsStep({ codes, onSaved, onDone }: { codes: string[]; onSaved: (code: string) => void; onDone: () => void }) {
   const qc = useQueryClient();
   const [years, setYears] = useState<Record<string, number>>({});
   const [saving, setSaving] = useState(false);
@@ -209,6 +209,13 @@ function YearsStep({ codes, onDone }: { codes: string[]; onDone: () => void }) {
           startDate: `${year}-01-01`,
           endDate: null,
           photoIds: [],
+        });
+        // A saved country leaves the list, so trying again after an error doesn't add its trip twice.
+        onSaved(code);
+        setYears((y) => {
+          const rest = { ...y };
+          delete rest[code];
+          return rest;
         });
       }
       await Promise.all([qc.invalidateQueries({ queryKey: ["trips"] }), qc.invalidateQueries({ queryKey: ["country"] })]);

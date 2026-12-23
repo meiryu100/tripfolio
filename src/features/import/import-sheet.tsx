@@ -56,9 +56,18 @@ export function ImportSheet({
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
   // The user's choice of trip year per country; countries not listed get the year of their latest photo.
   const [tripYears, setTripYears] = useState<TripYears>({});
+  // What a save that failed partway already wrote, so trying again only adds what is still missing.
+  const [added, setAdded] = useState<Set<string>>(new Set()); // country and region codes on the map
+  const [tripped, setTripped] = useState<string[]>([]); // countries that got their trip
 
-  const visited = (code: string) => map.data?.statuses[code] === "visited";
-  const regionVisited = (code: string) => regions.data?.statuses[code] === "visited";
+  // Codes added by this import don't count as "already on your map": their trips may still be missing.
+  const visited = (code: string) => !added.has(code) && map.data?.statuses[code] === "visited";
+  const regionVisited = (code: string) => !added.has(code) && regions.data?.statuses[code] === "visited";
+
+  const resetSaved = () => {
+    setAdded(new Set());
+    setTripped([]);
+  };
 
   const close = () => {
     if (phase === "reading" || phase === "saving") return;
@@ -66,6 +75,7 @@ export function ImportSheet({
     setScan(null);
     setSkipped(new Set());
     setTripYears({});
+    resetSaved();
     onClose();
   };
 
@@ -83,6 +93,7 @@ export function ImportSheet({
       setScan(result);
       setSkipped(new Set());
       setTripYears({});
+      resetSaved();
       setPhase("review");
     } catch (e) {
       toast(errorMessage(e), "error");
@@ -116,16 +127,34 @@ export function ImportSheet({
   const tripYearOf = (code: string, found: Found) => (code in tripYears ? tripYears[code] : new Date(found.last).getFullYear());
   const addCount = new Set([...pickedCountries, ...pickedRegions.map((r) => r.slice(0, 2))]).size;
 
+  const refresh = () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: ["map"] }),
+      qc.invalidateQueries({ queryKey: ["trips"] }),
+      qc.invalidateQueries({ queryKey: ["country"] }),
+      qc.invalidateQueries({ queryKey: ["explore"] }),
+      qc.invalidateQueries({ queryKey: regionsKey(username) }),
+      qc.invalidateQueries({ queryKey: ["profile", username.toLowerCase()] }),
+    ]);
+
   const save = async () => {
     setPhase("saving");
+    const saved = new Set(added);
+    const tripCodes = [...tripped];
+    const report = () => onImported?.([...new Set([...saved].map((c) => c.slice(0, 2)))], [...tripCodes]);
     try {
-      if (pickedCountries.length) await setStatuses(pickedCountries, "visited");
-      for (const regionCode of pickedRegions) await api.post("/api/me/regions", { regionCode, status: "VISITED" });
+      if (pickedCountries.length) {
+        await setStatuses(pickedCountries, "visited");
+        for (const code of pickedCountries) saved.add(code);
+      }
+      for (const regionCode of pickedRegions) {
+        await api.post("/api/me/regions", { regionCode, status: "VISITED" });
+        saved.add(regionCode);
+      }
       // One trip ("Country YEAR") per newly added country, like the one-tap year chips on the country sheet.
-      const tripCodes: string[] = [];
       for (const code of pickedCountries) {
         const year = tripYearOf(code, scan!.countries[code]);
-        if (year === null) continue;
+        if (year === null || tripCodes.includes(code)) continue;
         await api.post("/api/trips", {
           countryCode: code,
           title: `${getCountry(code)?.name ?? code} ${year}`,
@@ -137,21 +166,21 @@ export function ImportSheet({
         });
         tripCodes.push(code);
       }
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ["map"] }),
-        qc.invalidateQueries({ queryKey: ["trips"] }),
-        qc.invalidateQueries({ queryKey: ["country"] }),
-        qc.invalidateQueries({ queryKey: ["explore"] }),
-        qc.invalidateQueries({ queryKey: regionsKey(username) }),
-        qc.invalidateQueries({ queryKey: ["profile", username.toLowerCase()] }),
-      ]);
+      await refresh();
       toast(`Added ${plural(addCount, "country", "countries")} to your map${tripCodes.length ? ` and ${plural(tripCodes.length, "trip")}` : ""}`);
-      onImported?.([...new Set([...pickedCountries, ...pickedRegions.map((r) => r.slice(0, 2))])], tripCodes);
+      report();
       // Stay open on a short "done" step with the invite card; closing resets the sheet.
       setPhase("done");
       setScan(null);
     } catch (e) {
       toast(errorMessage(e), "error");
+      setAdded(saved);
+      setTripped(tripCodes);
+      if (saved.size) {
+        report();
+        // Not awaited: when the connection is gone, the refetch waits until it's back.
+        void refresh();
+      }
       setPhase("review");
     }
   };
@@ -238,6 +267,7 @@ export function ImportSheet({
                         note={`${when(found)} · ${plural(found.count, "photo")}`}
                         badge={code === homeCode ? "Home" : undefined}
                         state={visited(code) ? "have" : skipped.has(code) ? "off" : "on"}
+                        disabled={added.has(code)}
                         onToggle={() => toggle(code)}
                       />
                       {pickedCountries.includes(code) && (
@@ -245,7 +275,7 @@ export function ImportSheet({
                           When did you go?
                           <select
                             value={tripYearOf(code, found) ?? ""}
-                            disabled={phase === "saving"}
+                            disabled={phase === "saving" || tripped.includes(code)}
                             onChange={(e) => setTripYears((t) => ({ ...t, [code]: e.target.value ? Number(e.target.value) : null }))}
                             className="h-9 rounded-xl border border-border bg-surface px-2 text-sm text-fg"
                           >
@@ -264,7 +294,7 @@ export function ImportSheet({
                             name={getRegion(r)?.name ?? r}
                             note={`${when(rf)} · ${plural(rf.count, "photo")}`}
                             state={regionVisited(r) ? "have" : skipped.has(code) || skipped.has(r) ? "off" : "on"}
-                            disabled={skipped.has(code)}
+                            disabled={skipped.has(code) || added.has(r)}
                             onToggle={() => toggle(r)}
                           />
                         </div>
