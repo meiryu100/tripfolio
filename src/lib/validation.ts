@@ -59,15 +59,12 @@ const nameSchema = (label: string) =>
     .transform((s) => s.replace(ZERO_WIDTH, ""))
     .pipe(z.string().trim().min(1, `${label} is required.`).max(50, `${label} can be up to 50 characters.`));
 
-export const registerSchema = z
-  .object({
-    email: emailSchema,
-    password: passwordSchema,
-    confirm: z.string(),
-    /** Username of the person whose invite link this sign-up came from. */
-    ref: z.string().trim().toLowerCase().max(40).optional(),
-  })
-  .refine((v) => v.password === v.confirm, { message: "Passwords don't match.", path: ["confirm"] });
+export const registerSchema = z.object({
+  email: emailSchema,
+  password: passwordSchema,
+  /** Username of the person whose invite link this sign-up came from. */
+  ref: z.string().trim().toLowerCase().max(40).optional(),
+});
 
 /** The "About you" onboarding step: the details we no longer ask for at sign-up. */
 export const aboutYouSchema = z.object({
