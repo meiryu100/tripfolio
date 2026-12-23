@@ -18,8 +18,8 @@ import { saveDemoPicks } from "./demo-picks";
 
 const NEXT: Record<string, CountryStatus | undefined> = { none: "visited", visited: "wishlist", wishlist: undefined };
 
-/** On phones the demo opens as if "+" was pressed twice (1.6 × 1.6), so countries are big enough to tap. */
-const DEMO_PHONE_ZOOM = 2.56;
+/** On phones the demo opens as if "+" was pressed once (one 1.6 step), so countries are easier to tap. */
+const DEMO_PHONE_ZOOM = 1.6;
 
 const noSubscribe = () => () => {};
 
