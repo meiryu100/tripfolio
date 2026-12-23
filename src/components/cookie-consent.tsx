@@ -40,24 +40,29 @@ export function CookieSettingsButton({ className }: { className?: string }) {
   );
 }
 
+// On phones the fixed banner covered these pages' submit button, so there it sits below the form instead.
+const FORM_PAGES = ["/register", "/login", "/forgot-password", "/reset-password"];
+
 export function CookieBanner() {
   // Hidden on the server and until the cookie has been read, so it never flashes for returning visitors.
   const shown = useSyncExternalStore(subscribe, getShown, () => false);
   const [details, setDetails] = useState(false);
   const [saving, setSaving] = useState(false);
   // Onboarding's steps keep their buttons in a bottom bar; the banner waits until the user is through.
-  const onboarding = usePathname().startsWith("/onboarding");
+  const pathname = usePathname();
+  const onboarding = pathname.startsWith("/onboarding");
+  const belowForm = FORM_PAGES.includes(pathname);
 
   const bannerRef = useRef<HTMLElement>(null);
   const visible = shown && !onboarding;
 
-  // The banner is fixed, so tell the page how tall it is (see `body` in globals.css) and the content
+  // Where the banner is fixed, tell the page how tall it is (see `body` in globals.css) and the content
   // underneath can still be scrolled into view.
   useEffect(() => {
     const el = bannerRef.current;
     if (!visible || !el) return;
     const root = document.body.style;
-    const update = () => root.setProperty("--cookie-banner-height", `${el.offsetHeight}px`);
+    const update = () => root.setProperty("--cookie-banner-height", getComputedStyle(el).position === "fixed" ? `${el.offsetHeight}px` : "0px");
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
@@ -65,7 +70,7 @@ export function CookieBanner() {
       observer.disconnect();
       root.removeProperty("--cookie-banner-height");
     };
-  }, [visible]);
+  }, [visible, belowForm]);
 
   if (!visible) return null;
 
@@ -89,7 +94,7 @@ export function CookieBanner() {
     <section
       ref={bannerRef}
       aria-label="Cookie consent"
-      className="animate-fade fixed inset-x-0 bottom-0 z-[45] p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:p-4 md:pb-4"
+      className={`animate-fade fixed inset-x-0 bottom-0 z-[45] p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:p-4 md:pb-4 ${belowForm ? "max-md:static" : ""}`}
     >
       <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-surface p-2.5 shadow-float sm:p-4">
         <div className="flex items-start gap-3">

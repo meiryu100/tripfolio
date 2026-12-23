@@ -39,7 +39,7 @@ function LoginForm() {
 
   return (
     <AuthLayout title="Welcome back" subtitle="Log in to your world.">
-      <SocialButtons />
+      <SocialButtons place="above" />
       <form onSubmit={submit} className="grid gap-4">
         <Input label="Email" type="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} required />
         <div>
@@ -54,6 +54,7 @@ function LoginForm() {
         </Button>
         {unconfirmed && <ResendVerification email={email} />}
       </form>
+      <SocialButtons place="below" />
 
       {process.env.NODE_ENV !== "production" && (
         <button
