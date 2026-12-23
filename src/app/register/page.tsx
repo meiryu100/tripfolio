@@ -75,7 +75,7 @@ export default function RegisterPage() {
       {ref && <InviteCard username={ref} onMissing={() => setInviterMissing(true)} />}
       <SocialButtons verb="Sign up" invite={ref} />
       <form onSubmit={submit} className="grid gap-4" noValidate>
-        <Input label="Email" type="email" autoComplete="email" value={form.email} onChange={set("email")} error={errors.email} />
+        <Input label="Email" type="email" autoComplete="email" maxLength={254} value={form.email} onChange={set("email")} error={errors.email} />
         <PasswordInput label="Password" autoComplete="new-password" value={form.password} onChange={set("password")} error={errors.password} hint="At least 8 characters" />
         <FormError message={formError} />
         <Button type="submit" size="lg" loading={register.isPending}>

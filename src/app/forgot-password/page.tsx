@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthLayout title="Forgot password?" subtitle="Enter your email and we'll send you a reset link.">
       <form onSubmit={submit} className="grid gap-4">
-        <Input label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <Input label="Email" type="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} required />
         <FormError message={error} />
         <Button type="submit" size="lg" loading={busy} disabled={!email}>
           Send reset link
