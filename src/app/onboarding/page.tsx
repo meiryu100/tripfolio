@@ -66,11 +66,15 @@ export default function OnboardingPage() {
     );
   }
 
-  const next = async () => {
+  // Every way out of the countries step keeps what was marked: Continue, Skip and Skip all.
+  const saveVisited = async () => {
+    if (step === 1 && visited.length) await setStatuses(visited, "visited");
+  };
+  const next = async (to: Step = afterStep(step, visited.length > 0)) => {
     setSaving(true);
     try {
-      if (step === 1 && visited.length) await setStatuses(visited, "visited");
-      setStep(afterStep(step, visited.length > 0));
+      await saveVisited();
+      setStep(to);
     } catch (e) {
       toast(errorMessage(e), "error");
     } finally {
@@ -80,6 +84,7 @@ export default function OnboardingPage() {
   const finish = async () => {
     setSaving(true);
     try {
+      await saveVisited();
       await completeOnboarding();
       qc.setQueryData<Me | null>(meKey, (m) => (m ? { ...m, onboarded: true } : m));
       qc.invalidateQueries({ queryKey: ["map"] });
@@ -118,7 +123,7 @@ export default function OnboardingPage() {
           ))}
         </div>
         {step > 0 && step < 3 ? (
-          <button onClick={finish} className="text-sm font-medium text-muted hover:text-fg">
+          <button onClick={finish} disabled={saving} className="text-sm font-medium text-muted hover:text-fg">
             Skip all
           </button>
         ) : (
@@ -151,9 +156,9 @@ export default function OnboardingPage() {
           <VisitedStep
             selected={visited}
             setSelected={setVisited}
-            onNext={next}
+            onNext={() => next()}
             saving={saving}
-            onSkip={() => setStep(3)} // nothing was saved, so there are no years to ask about
+            onSkip={() => next(3)}
             onImport={() => setImporting(true)}
           />
         )}
@@ -398,7 +403,7 @@ function VisitedStep({
       </div>
 
       <div className="sticky bottom-0 mt-auto flex items-center justify-between gap-3 bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] -mx-4 px-4 pt-4 pb-3 backdrop-blur-md sm:-mx-6 sm:px-6">
-        <Button variant="ghost" size="lg" onClick={onSkip}>
+        <Button variant="ghost" size="lg" onClick={onSkip} disabled={saving}>
           Skip
         </Button>
         <Button size="lg" className="min-w-40" onClick={onNext} loading={saving}>
