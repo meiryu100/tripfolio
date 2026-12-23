@@ -4,6 +4,7 @@ import { Analytics, type BeforeSendEvent } from "@vercel/analytics/next";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useSyncExternalStore } from "react";
+import { CAMPAIGN_PARAM, knownCampaign } from "@/lib/campaign";
 import { CONSENT_EVENT, savedConsent } from "@/lib/consent";
 
 /** The URL without its query, except UTM tags, so sign-in and reset links never leave the site with their tokens. */
@@ -14,9 +15,25 @@ function cleanUrl(href: string) {
   return url.toString();
 }
 
-/** Vercel Web Analytics: cookieless page views (no personal data, nothing stored in the browser). */
+/** The utm tags this visit arrived with. After Google sign-in or the confirm-email link, only the ad's campaign is left. */
+function arrivalTags() {
+  const params = new URLSearchParams(window.location.search);
+  const tags = [...params].filter(([key]) => key.startsWith("utm_"));
+  const ad = knownCampaign(params.get(CAMPAIGN_PARAM));
+  return tags.length || !ad ? tags : [["utm_campaign", ad]];
+}
+// Read when the page loads, before any click can change the address. Only kept in this page's memory.
+const visitTags = typeof window === "undefined" ? [] : arrivalTags();
+
+/**
+ * Vercel Web Analytics: cookieless page views (no personal data, nothing stored in the browser).
+ * Links inside the site have no utm tags, so every later page of the visit gets the ones it arrived
+ * with; otherwise filtering by a campaign would only show its landing page.
+ */
 function beforeSend(event: BeforeSendEvent): BeforeSendEvent {
-  return { ...event, url: cleanUrl(event.url) };
+  const url = new URL(cleanUrl(event.url));
+  if (!url.search) for (const [key, value] of visitTags) url.searchParams.set(key, value);
+  return { ...event, url: url.toString() };
 }
 
 declare global {
