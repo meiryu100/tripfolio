@@ -79,7 +79,13 @@ export const users = pgTable(
     // Notifications & appearance
     notifyFollows: boolean("notify_follows").notNull().default(true),
     notifyTrips: boolean("notify_trips").notNull().default(true),
+    /** The weekly email. */
     notifyEmail: boolean("notify_email").notNull().default(false),
+    /** Emails about new followers and follow requests / new messages (services/activity-emails.ts). */
+    emailFollows: boolean("email_follows").notNull().default(true),
+    emailMessages: boolean("email_messages").notNull().default(true),
+    /** Secret in the unsubscribe link of those emails, so it works without signing in. */
+    unsubscribeToken: uuid("unsubscribe_token").notNull().unique().defaultRandom(),
     theme: themeEnum("theme").notNull().default("system"),
     ...timestamps,
   },
@@ -284,6 +290,25 @@ export const follows = pgTable(
     primaryKey({ columns: [t.followerId, t.followingId] }),
     index("follows_following_idx").on(t.followingId, t.status),
   ],
+);
+
+/**
+ * The last email a user got about someone: "FOLLOW" (sent once per follower, ever) or "MESSAGE"
+ * (updated on every email about that chat). Keeps activity emails from repeating.
+ */
+export const activityEmails = pgTable(
+  "activity_emails",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    actorUserId: uuid("actor_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").$type<"FOLLOW" | "MESSAGE">().notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.kind, t.actorUserId] })],
 );
 
 export const notificationTypeEnum = pgEnum("notification_type", [

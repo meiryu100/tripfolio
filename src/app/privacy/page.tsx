@@ -88,7 +88,9 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong>Emails we send you:</strong> confirming your email address, resetting your password, security notices (such as a
-            changed email or password), and, only if you turn them on in Settings, notification emails.
+            changed email or password), and notification emails: when someone follows you or sends you a message (with that
+            person&apos;s name, never the message itself), and a weekly email only if you turn it on. You can turn each of these
+            off in Settings, or with the link at the bottom of the email.
           </li>
         </ul>
         <p>
@@ -284,7 +286,7 @@ const SECTIONS: LegalSection[] = [
 export default function PrivacyPage() {
   return (
     <LegalPage
-      updated="November 18, 2026"
+      updated="December 23, 2026"
       title={TITLE}
       intro={
         <p>

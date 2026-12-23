@@ -2,6 +2,7 @@ import "server-only";
 import { and, desc, eq, lt, or } from "drizzle-orm";
 import { db, schema } from "../db";
 import { badRequest, forbidden, notFound } from "../http/errors";
+import { emailNewFollowers, inBackground } from "./activity-emails";
 import { toUserSummary } from "./mappers";
 import { blockState } from "./messages";
 import { deleteFollowNotifications, notify } from "./notifications";
@@ -29,6 +30,7 @@ export async function follow(viewerId: string, username: string): Promise<Relati
       .returning();
     if (created) {
       await notify({ userId: target.id, actorUserId: viewerId, type: status === "PENDING" ? "FOLLOW_REQUEST" : "FOLLOW" });
+      inBackground(() => emailNewFollowers(target.id));
     }
   }
   return getRelationship(viewerId, target.id);
