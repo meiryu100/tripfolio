@@ -12,6 +12,7 @@ import { ACCOUNT_LIMITS, rateLimit } from "../http/rate-limit";
 import { mailHtml, sendMail } from "./mailer";
 import { follow } from "./social";
 import { createUser, findByUsername, generateUsername, sendSecurityNotice } from "./users";
+import { countAdSignup } from "./campaign-steps";
 import { sendVerification } from "./verification";
 import { ATTRIBUTION_COOKIE, decodeAttribution } from "@/lib/attribution";
 import type { CampaignId } from "@/lib/campaign";
@@ -118,6 +119,7 @@ export async function register(input: { email: string; password: string; ref?: s
     country: await signupCountry(),
   });
   await followInviter(user.id, inviter);
+  await countAdSignup(campaign, "signup_email", (await headers()).get("user-agent"));
   await sendVerification(user, user.email, "signup", campaign);
 }
 

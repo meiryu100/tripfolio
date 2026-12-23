@@ -1,53 +1,61 @@
-import type { CampaignStep } from "@/lib/campaign";
 import { DEVICE_LABEL } from "@/lib/device";
-import type { CampaignFunnel } from "@/server/services/campaign-steps";
+import type { CampaignFunnel, FunnelStep } from "@/server/services/campaign-steps";
 import { DEVICE_COLOR, DEVICE_ORDER, dateTime, fmt } from "./admin-format";
 
 /**
- * The newest ad's path: home page → register → onboarding. One hue throughout (the steps are one
- * measure, getting smaller); device colors are the shared ones. Every number is printed as text.
+ * The newest ad's path: home page → register → signed up → onboarding → done. Every funnel slice is labeled, so its
+ * color is decoration; device colors are the shared ones. Every number is printed as text.
  */
-const STEPS: { key: CampaignStep; label: string; path: string }[] = [
-  { key: "landing", label: "הגיעו לדף הראשי", path: "/" },
-  { key: "register", label: "הגיעו להרשמה", path: "/register" },
-  { key: "onboarding", label: "הגיעו ל-onboarding", path: "/onboarding" },
+const STEPS: { key: FunnelStep; label: string; short: string }[] = [
+  { key: "landing", label: "נכנסו לאתר", short: "נכנסו" },
+  { key: "register", label: "הגיעו לעמוד ההרשמה", short: "הרשמה" },
+  { key: "signup", label: "נרשמו", short: "נרשמו" },
+  { key: "onboarding", label: "הגיעו ל-onboarding", short: "onboarding" },
+  { key: "done", label: "סיימו onboarding", short: "סיימו" },
 ];
 
 const dayLabel = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "numeric", timeZone: "UTC" });
-/** Share of `of`, or null when there's nothing to divide by. */
-const share = (n: number, of: number) => (of ? n / of : null);
+/** Share of `of`, or null when there's nothing to divide by, or when `of` started being counted later. */
+const share = (n: number, of: number) => (of && n <= of ? n / of : null);
 const pct = (v: number | null) => (v === null ? "—" : `${Math.round(v * 100)}%`);
 
+/** Each step is a slice of the funnel, narrowing from TOP to BOTTOM percent of the width. */
+const TOP = 100;
+const BOTTOM = 46;
+const SLICE_COLOR: Record<FunnelStep, string> = {
+  landing: "bg-[#2563eb]",
+  register: "bg-[#c2410c]",
+  signup: "bg-[#6d28d9]",
+  onboarding: "bg-[#db2777]",
+  done: "bg-[#047857]",
+};
+
+/** The slices' shape is fixed, so the small last steps stay readable; the numbers and shares are the data. */
 function Funnel({ total }: { total: CampaignFunnel["total"] }) {
-  const max = Math.max(1, ...STEPS.map((s) => total[s.key]));
+  const edge = (i: number) => (100 - (TOP - ((TOP - BOTTOM) * i) / STEPS.length)) / 2;
+  const waiting = total.signup - total.onboarding;
   return (
-    <ol className="grid">
-      {STEPS.map((s, i) => {
-        const value = total[s.key];
-        const prev = i ? total[STEPS[i - 1].key] : 0;
-        return (
-          <li key={s.key}>
-            {i > 0 && (
-              <div className="flex items-center justify-center gap-2 py-2 text-sm">
-                <span aria-hidden className="text-muted">↓</span>
-                <span className="font-bold tabular-nums">{pct(share(value, prev))}</span>
-                <span className="text-muted">המשיכו{prev > value && ` · ${fmt.format(prev - value)} עצרו כאן`}</span>
-              </div>
-            )}
-            <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className="font-medium">
-                {s.label} <bdi dir="ltr" className="text-xs text-muted">{s.path}</bdi>
-              </span>
-              <span className="text-xs text-muted tabular-nums">{pct(share(value, total.landing))} מהמבקרים</span>
-            </div>
-            <div className="relative mt-1.5 flex h-14 items-center justify-center rounded-xl bg-surface-2">
-              <div className="h-full rounded-xl bg-brand" style={{ width: `${(value / max) * 100}%`, minWidth: value ? 4 : 0 }} />
-              <span className="absolute rounded-full bg-surface px-3 py-0.5 text-xl font-bold tabular-nums shadow-soft">{fmt.format(value)}</span>
-            </div>
+    <div>
+      <ol className="grid gap-1">
+        {STEPS.map((s, i) => (
+          <li
+            key={s.key}
+            className={`flex h-20 flex-col items-center justify-center text-white ${SLICE_COLOR[s.key]}`}
+            style={{ clipPath: `polygon(${edge(i)}% 0, ${100 - edge(i)}% 0, ${100 - edge(i + 1)}% 100%, ${edge(i + 1)}% 100%)` }}
+          >
+            <span className="text-xs font-medium sm:text-sm">{s.label}</span>
+            <span className="text-2xl leading-tight font-bold tabular-nums">
+              {fmt.format(total[s.key])} <span className="text-base font-semibold">({pct(share(total[s.key], total.landing))})</span>
+            </span>
           </li>
-        );
-      })}
-    </ol>
+        ))}
+      </ol>
+      <p className="mt-3 text-center text-xs text-muted">האחוז בסוגריים הוא מתוך כל מי שנכנס לאתר מהמודעה</p>
+      <p className="mt-3 rounded-xl bg-surface-2 px-4 py-3 text-sm">
+        מתוך {fmt.format(total.signup)} שנרשמו: {fmt.format(total.signup - total.signupGoogle)} במייל, וצריכים ללחוץ על הכפתור במייל, ו-{fmt.format(total.signupGoogle)} עם Google, שממשיכים ישר.
+        {waiting > 0 && <strong> {fmt.format(waiting)} עוד לא לחצו על הכפתור במייל.</strong>}
+      </p>
+    </div>
   );
 }
 
@@ -74,7 +82,7 @@ function Ring({ label, value }: { label: string; value: number | null }) {
 /** One small bar chart per step, each on its own scale: the later steps are too small to share one. */
 function Days({ days }: { days: CampaignFunnel["days"] }) {
   return (
-    <div className="grid gap-6 sm:grid-cols-3 sm:gap-10">
+    <div className="grid gap-6 sm:grid-cols-3 lg:grid-cols-5">
       {STEPS.map((s) => {
         const max = Math.max(1, ...days.map((d) => d[s.key]));
         return (
@@ -109,31 +117,33 @@ function Devices({ devices, landing }: { devices: CampaignFunnel["devices"]; lan
       <div className="flex h-5 gap-0.5 overflow-hidden rounded-full bg-surface-2">
         {rows.map((d) => d.landing > 0 && <span key={d.device} className={DEVICE_COLOR[d.device]} style={{ width: `${(d.landing / landing) * 100}%` }} title={`${DEVICE_LABEL[d.device]}: ${d.landing}`} />)}
       </div>
-      <table className="mt-3 w-full text-sm">
+      <div className="mt-3 overflow-x-auto">
+      <table className="w-full text-sm">
         <thead className="text-xs text-muted">
           <tr>
             <th className="pb-1.5 text-start font-medium">מכשיר</th>
-            <th className="pb-1.5 text-end font-medium">דף ראשי</th>
-            <th className="pb-1.5 text-end font-medium">הרשמה</th>
-            <th className="pb-1.5 text-end font-medium">onboarding</th>
-            <th className="pb-1.5 text-end font-medium">הגיעו לסוף</th>
+            {STEPS.map((s) => (
+              <th key={s.key} className="ps-2 pb-1.5 text-end font-medium">{s.short}</th>
+            ))}
+            <th className="ps-2 pb-1.5 text-end font-medium">הגיעו לסוף</th>
           </tr>
         </thead>
         <tbody className="tabular-nums">
           {rows.map((d) => (
             <tr key={d.device} className="border-t border-border">
-              <td className="py-1.5">
+              <td className="py-1.5 whitespace-nowrap">
                 <span className={`me-2 inline-block size-2.5 rounded-sm ${DEVICE_COLOR[d.device]}`} />
                 {DEVICE_LABEL[d.device]}
               </td>
-              <td className="py-1.5 text-end">{fmt.format(d.landing)}</td>
-              <td className="py-1.5 text-end">{fmt.format(d.register)}</td>
-              <td className="py-1.5 text-end">{fmt.format(d.onboarding)}</td>
-              <td className="py-1.5 text-end font-bold">{pct(share(d.onboarding, d.landing))}</td>
+              {STEPS.map((s) => (
+                <td key={s.key} className="py-1.5 text-end">{fmt.format(d[s.key])}</td>
+              ))}
+              <td className="py-1.5 text-end font-bold">{pct(share(d.done, d.landing))}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
@@ -173,10 +183,12 @@ export function CampaignFunnelPanel({ funnel }: { funnel: CampaignFunnel }) {
           <div className="grid content-start gap-7">
             <div>
               <h3 className="mb-3 text-sm font-medium">אחוזי מעבר</h3>
-              <div className="grid grid-cols-3 gap-2">
-                <Ring label="מהדף הראשי להרשמה" value={share(t.register, t.landing)} />
-                <Ring label="מההרשמה ל-onboarding" value={share(t.onboarding, t.register)} />
-                <Ring label="מההתחלה ועד הסוף" value={share(t.onboarding, t.landing)} />
+              <div className="grid grid-cols-3 gap-x-2 gap-y-5">
+                <Ring label="מהכניסה לעמוד ההרשמה" value={share(t.register, t.landing)} />
+                <Ring label="מעמוד ההרשמה לנרשמו" value={share(t.signup, t.register)} />
+                <Ring label="מנרשמו ל-onboarding" value={share(t.onboarding, t.signup)} />
+                <Ring label="מ-onboarding לסיום" value={share(t.done, t.onboarding)} />
+                <Ring label="מההתחלה ועד הסוף" value={share(t.done, t.landing)} />
               </div>
             </div>
             <div>
