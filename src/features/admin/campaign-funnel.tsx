@@ -138,15 +138,35 @@ function Devices({ devices, landing }: { devices: CampaignFunnel["devices"]; lan
   );
 }
 
+/** Everyone the ad brought since it started: the earlier visitors from Vercel, plus our own count. */
+function SinceStart({ earlier, counted }: { earlier: NonNullable<CampaignFunnel["earlier"]>; counted: number }) {
+  return (
+    <div className="mt-5 rounded-xl bg-surface-2 p-4">
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span className="text-4xl font-bold tabular-nums">{fmt.format(earlier.landing + counted)}</span>
+        <span className="text-sm font-medium">נכנסו מהמודעה מאז שהתחילה, ב-{dayLabel.format(new Date(earlier.since))}</span>
+      </p>
+      <p className="mt-2 text-sm">
+        {fmt.format(earlier.landing)} לפני שהפאנל התחיל לספור (לפי Vercel) + {fmt.format(counted)} מאז
+      </p>
+      <p className="mt-1 text-xs text-muted">
+        מתוך ה-{fmt.format(earlier.landing)}, לפחות {fmt.format(earlier.registerAtLeast)} הגיעו להרשמה. Vercel מאבד את המודעה במעבר בין עמודים, אז המספר האמיתי כנראה גבוה יותר, וכמה הגיעו ל-onboarding לא ידוע.
+        לכן השלבים והאחוזים למטה הם רק מאז שהפאנל סופר.
+      </p>
+    </div>
+  );
+}
+
 export function CampaignFunnelPanel({ funnel }: { funnel: CampaignFunnel }) {
-  const { total: t, since } = funnel;
+  const { total: t, since, earlier } = funnel;
   return (
     <section className="rounded-2xl border border-border bg-surface p-5">
       <h2 className="text-lg font-bold">המודעה האחרונה: {funnel.name}</h2>
       <p className="mt-0.5 text-xs text-muted">
         רק מי שנכנס מהקישור של המודעה (<bdi dir="ltr">{funnel.id}</bdi>) · ביקורים, לא אנשים ·{" "}
-        {since ? `נספר מ-${dateTime.format(new Date(since))}` : "עדיין לא נספרו ביקורים"}
+        {since ? `נספר מ-${dateTime.format(new Date(since))}` : "הפאנל עוד לא ספר ביקורים"}
       </p>
+      {earlier && <SinceStart earlier={earlier} counted={t.landing} />}
       {since ? (
         <div className="mt-5 grid gap-8 lg:grid-cols-2">
           <Funnel total={t} />
@@ -164,13 +184,15 @@ export function CampaignFunnelPanel({ funnel }: { funnel: CampaignFunnel }) {
               <Devices devices={funnel.devices} landing={t.landing} />
             </div>
           </div>
-          <div className="lg:col-span-2">
-            <h3 className="mb-3 text-sm font-medium">לפי יום</h3>
-            <Days days={funnel.days} />
-          </div>
         </div>
       ) : (
-        <p className="mt-4 text-sm text-muted">הנתונים יופיעו כאן אחרי הכניסה הבאה מהמודעה.</p>
+        <p className="mt-4 text-sm text-muted">השלבים והאחוזים יופיעו כאן אחרי הכניסה הבאה מהמודעה.</p>
+      )}
+      {funnel.days.length > 0 && (
+        <div className="mt-8">
+          <h3 className="mb-3 text-sm font-medium">לפי יום</h3>
+          <Days days={funnel.days} />
+        </div>
       )}
     </section>
   );

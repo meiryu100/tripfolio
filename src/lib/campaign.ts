@@ -3,7 +3,22 @@
  * Newest first; the admin page shows the first one. Only campaigns listed here are counted, so a
  * made-up utm_campaign can't fill the table. To count a new ad, add its utm_campaign on top.
  */
-export const CAMPAIGNS = [{ id: "fb-ad-2026-12-social", name: "פייסבוק: רשת חברתית למטיילים" }] as const;
+export const CAMPAIGNS = [
+  {
+    id: "fb-ad-2026-12-social",
+    name: "פייסבוק: רשת חברתית למטיילים",
+    // The ad started on Dec 22 at 21:58, but we only count since Dec 23 around 19:00 (Israel time).
+    // Copied by hand from Vercel Analytics, filtered by this utm_campaign. Its register number is a
+    // minimum: moving from the home page to /register drops the utm tags. Onboarding isn't known.
+    earlier: { landingByDay: { "2026-12-22": 9, "2026-12-23": 67 }, registerAtLeast: 2 },
+  },
+] as const satisfies readonly { id: string; name: string; earlier?: EarlierVisits }[];
+
+/** Visitors an ad brought before we counted it ourselves. Days are Israel time. */
+export interface EarlierVisits {
+  landingByDay: Record<string, number>;
+  registerAtLeast: number;
+}
 
 export type CampaignId = (typeof CAMPAIGNS)[number]["id"];
 export const CAMPAIGN_STEPS = ["landing", "register", "onboarding"] as const;
