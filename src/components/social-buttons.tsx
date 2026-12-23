@@ -2,6 +2,8 @@
 
 import { trackClick } from "@/components/analytics";
 import { useProviders } from "@/features/auth/api";
+import { currentCampaign } from "@/features/campaign/campaign-steps";
+import { CAMPAIGN_PARAM } from "@/lib/campaign";
 
 const buttonClass =
   "flex h-12 w-full items-center justify-center gap-3 rounded-full text-[15px] font-bold shadow-soft transition duration-200 active:shadow-pressed";
@@ -13,7 +15,9 @@ const buttonClass =
 export function SocialButtons({ verb = "Continue", invite }: { verb?: string; invite?: string | null }) {
   const { data } = useProviders();
   if (!data?.google) return null;
-  const query = invite ? `?ref=${encodeURIComponent(invite)}` : "";
+  const campaign = currentCampaign();
+  const params = new URLSearchParams({ ...(invite && { ref: invite }), ...(campaign && { [CAMPAIGN_PARAM]: campaign }) }).toString();
+  const query = params && `?${params}`;
   return (
     <>
       <a href={`/api/auth/google${query}`} onClick={() => trackClick("google")} className={`${buttonClass} border border-border bg-surface hover:bg-surface-2`}>

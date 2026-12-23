@@ -14,6 +14,7 @@ import { follow } from "./social";
 import { createUser, findByUsername, generateUsername, sendSecurityNotice } from "./users";
 import { sendVerification } from "./verification";
 import { ATTRIBUTION_COOKIE, decodeAttribution } from "@/lib/attribution";
+import type { CampaignId } from "@/lib/campaign";
 import { getCountry } from "@/lib/countries";
 import { deviceFromUserAgent } from "@/lib/device";
 
@@ -82,8 +83,8 @@ async function followInviter(userId: string, inviter: { username: string } | nul
  * email instead. With `ref` (an invite link's username), the new user is linked to whoever
  * invited them and follows them right away — a request if that profile is private.
  */
-export async function register(input: { email: string; password: string; ref?: string }) {
-  const { ref, email, password } = input;
+export async function register(input: { email: string; password: string; ref?: string; campaign?: CampaignId }) {
+  const { ref, email, password, campaign } = input;
   if (!(await mayEmail("signup", email))) return;
   const existing = await findByEmail(email);
 
@@ -99,7 +100,7 @@ export async function register(input: { email: string; password: string; ref?: s
       .update(schema.users)
       .set({ passwordHash: await hashPassword(password) })
       .where(eq(schema.users.id, existing.id));
-    await sendVerification(existing, existing.email);
+    await sendVerification(existing, existing.email, "signup", campaign);
     return;
   }
 
@@ -117,7 +118,7 @@ export async function register(input: { email: string; password: string; ref?: s
     country: await signupCountry(),
   });
   await followInviter(user.id, inviter);
-  await sendVerification(user, user.email);
+  await sendVerification(user, user.email, "signup", campaign);
 }
 
 async function sendAlreadyRegistered(user: { email: string; firstName: string }) {
@@ -139,10 +140,10 @@ async function sendAlreadyRegistered(user: { email: string; firstName: string })
 }
 
 /** "Send the link again". Always succeeds from the caller's point of view (no account enumeration). */
-export async function resendVerification(email: string) {
+export async function resendVerification(email: string, campaign?: CampaignId) {
   if (!(await mayEmail("verify", email))) return;
   const user = await findByEmail(email);
-  if (user && !user.emailVerifiedAt) await sendVerification(user, user.email);
+  if (user && !user.emailVerifiedAt) await sendVerification(user, user.email, "signup", campaign);
 }
 
 /** The user clicked the link in their email: confirm the address and return them, to sign in. */

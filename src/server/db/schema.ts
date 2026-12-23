@@ -166,6 +166,22 @@ export const botVisits = pgTable(
   (t) => [primaryKey({ columns: [t.day, t.bot, t.path] }), index("bot_visits_path_idx").on(t.path)],
 );
 
+/**
+ * How far visitors from an ad got (src/lib/campaign.ts), one row per campaign × step × device × hour.
+ * Totals only: nothing here says who visited.
+ */
+export const campaignSteps = pgTable(
+  "campaign_steps",
+  {
+    campaign: text("campaign").notNull(),
+    step: text("step").$type<"landing" | "register" | "onboarding">().notNull(),
+    device: text("device").notNull(),
+    hour: timestamp("hour", { withTimezone: true }).notNull(),
+    hits: integer("hits").notNull().default(1),
+  },
+  (t) => [primaryKey({ columns: [t.campaign, t.step, t.device, t.hour] })],
+);
+
 // ─── Countries ───────────────────────────────────────────────────────────────
 
 /** Reference data. Geometry lives in the static TopoJSON, joined by ISO code. */

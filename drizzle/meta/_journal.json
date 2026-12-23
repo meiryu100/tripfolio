@@ -113,6 +113,13 @@
       "when": 1798015693391,
       "tag": "0015_activity_emails",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798042799335,
+      "tag": "0016_campaign_steps",
+      "breakpoints": true
     }
   ]
 }
