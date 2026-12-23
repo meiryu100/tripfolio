@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { DEVICE_LABEL } from "@/lib/device";
 import type { AdminStats } from "@/server/services/admin-stats";
 import { DEVICE_COLOR, DEVICE_ORDER, dateTime, fmt } from "./admin-format";
+import type { CampaignFunnel } from "@/server/services/campaign-steps";
+import { CampaignFunnelPanel } from "./campaign-funnel";
 import { UserActivity } from "./user-activity";
 
 /**
@@ -179,7 +181,7 @@ function DevicePie({ devices, period }: { devices: AdminStats["devices"]; period
   );
 }
 
-export function StatsDashboard({ stats, generatedAt }: { stats: AdminStats; generatedAt: string }) {
+export function StatsDashboard({ stats, campaign, generatedAt }: { stats: AdminStats; campaign: CampaignFunnel; generatedAt: string }) {
   const { users, active, content, funnel30d: f } = stats;
   const campaigns = campaignTotals(stats.utm);
   return (
@@ -190,6 +192,8 @@ export function StatsDashboard({ stats, generatedAt }: { stats: AdminStats; gene
           משתמשים אמיתיים בלבד (בלי {fmt.format(users.test)} חשבונות דמו), כולל החשבון שלך · עודכן {dateTime.format(new Date(generatedAt))}
         </p>
       </div>
+
+      <CampaignFunnelPanel funnel={campaign} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile label="משתמשים רשומים" value={users.real} sub={`${fmt.format(users.verified)} אימתו מייל · ${fmt.format(users.onboarded)} סיימו הרשמה`} />

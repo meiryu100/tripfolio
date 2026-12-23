@@ -96,7 +96,8 @@ const SECTIONS: LegalSection[] = [
         <p>
           We count page visits with Vercel Web Analytics, which uses no cookies and stores nothing in your browser: it records the page
           (without its query, except campaign tags), the referring site, and your country and device type, and it doesn&apos;t identify
-          you.
+          you. For visits that start from one of our ads, we also count how many reach the home page, sign-up and the first steps
+          after it, by hour and device type. These are totals only: nothing is stored in your browser or on your account for this.
         </p>
         <p>
           <strong>Google Analytics</strong>, only if you accept all cookies: it helps us see which pages people visit, how they move

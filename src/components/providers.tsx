@@ -5,6 +5,7 @@ import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@ta
 import { useEffect, useState, type ReactNode } from "react";
 import { CookieBanner } from "@/components/cookie-consent";
 import { meKey, useMeQuery } from "@/features/auth/api";
+import { CampaignSteps } from "@/features/campaign/campaign-steps";
 import { ApiError } from "@/lib/api-client";
 import type { Theme } from "@/lib/types";
 import { useUI } from "@/lib/ui";
@@ -36,6 +37,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <ThemeSync />
       {children}
       <CookieBanner />
+      <CampaignSteps />
       <Toaster />
     </QueryClientProvider>
   );

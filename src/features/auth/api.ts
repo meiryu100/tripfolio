@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { currentCampaign } from "@/features/campaign/campaign-steps";
 import { api } from "@/lib/api-client";
 import type { Me } from "@/lib/types";
 
@@ -45,7 +46,7 @@ export function useLogin() {
 export function useRegister() {
   return useMutation({
     mutationFn: (input: { email: string; password: string; ref?: string }) =>
-      api.post("/api/auth/register", input),
+      api.post("/api/auth/register", { ...input, campaign: currentCampaign() }),
   });
 }
 
@@ -61,7 +62,7 @@ export function useVerifyEmail() {
   });
 }
 
-export const resendVerification = (email: string) => api.post("/api/auth/resend-verification", { email });
+export const resendVerification = (email: string) => api.post("/api/auth/resend-verification", { email, campaign: currentCampaign() });
 
 export function useLogout() {
   return useMutation({

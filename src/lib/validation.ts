@@ -1,3 +1,4 @@
+import { CAMPAIGN_STEPS, CAMPAIGNS } from "./campaign";
 import { z } from "zod";
 
 /** Shared between the API (authoritative) and forms (instant feedback). */
@@ -59,11 +60,16 @@ const nameSchema = (label: string) =>
     .transform((s) => s.replace(ZERO_WIDTH, ""))
     .pipe(z.string().trim().min(1, `${label} is required.`).max(50, `${label} can be up to 50 characters.`));
 
+export const campaignSchema = z.enum(CAMPAIGNS.map((c) => c.id));
+export const campaignStepSchema = z.object({ campaign: campaignSchema, step: z.enum(CAMPAIGN_STEPS) });
+
 export const registerSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
   /** Username of the person whose invite link this sign-up came from. */
   ref: z.string().trim().toLowerCase().max(40).optional(),
+  /** The ad this visit came from, passed on in the confirm-email link (src/lib/campaign.ts). */
+  campaign: campaignSchema.optional().catch(undefined),
 });
 
 /** The "About you" onboarding step: the details we no longer ask for at sign-up. */
@@ -82,7 +88,7 @@ export const loginSchema = z.object({
 const linkTokenSchema = (message: string) => z.string().min(20, message).max(200, message);
 
 export const forgotPasswordSchema = z.object({ email: emailSchema });
-export const resendVerificationSchema = z.object({ email: emailSchema });
+export const resendVerificationSchema = z.object({ email: emailSchema, campaign: campaignSchema.optional().catch(undefined) });
 export const verifyEmailSchema = z.object({ token: linkTokenSchema("This link is invalid or has expired.") });
 
 export const resetPasswordSchema = z.object({

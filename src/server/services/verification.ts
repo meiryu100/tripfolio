@@ -4,6 +4,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { sha256 } from "../auth/session";
 import { db, schema } from "../db";
 import { env } from "../env";
+import { CAMPAIGN_PARAM, type CampaignId } from "@/lib/campaign";
 import { mailHtml, sendMail } from "./mailer";
 
 const VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
@@ -24,8 +25,9 @@ const COPY = {
 /**
  * Email a one-time link that confirms `email` for this user; earlier links stop working.
  * `change`: the address is a new one from Settings → Change Email, not the sign-up address.
+ * `campaign`: the ad they came from, so the admin page can count that they reached onboarding.
  */
-export async function sendVerification(user: { id: string; firstName: string }, email: string, kind: keyof typeof COPY = "signup") {
+export async function sendVerification(user: { id: string; firstName: string }, email: string, kind: keyof typeof COPY = "signup", campaign?: CampaignId) {
   const copy = COPY[kind];
   const token = randomBytes(32).toString("base64url");
   await db.transaction(async (tx) => {
@@ -40,7 +42,7 @@ export async function sendVerification(user: { id: string; firstName: string }, 
       expiresAt: new Date(Date.now() + VERIFY_TTL_MS),
     });
   });
-  const url = `${env.appUrl}/verify-email?token=${token}`;
+  const url = `${env.appUrl}/verify-email?token=${token}${campaign ? `&${CAMPAIGN_PARAM}=${campaign}` : ""}`;
   const name = user.firstName === "Traveler" ? "there" : user.firstName;
   await sendMail({
     to: email,
