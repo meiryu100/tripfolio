@@ -25,7 +25,7 @@ import { aboutYouSchema } from "@/lib/validation";
 import mark from "../../../public/brand/tripfolio-mark.png";
 import { appHome } from "@/lib/app-home";
 
-// Welcome → visited → "when did you go?" (only with visited countries) → about you. The map comes first and
+// Welcome → visited → "when did you go?" (only countries without a trip yet) → about you. The map comes first and
 // the name form last (and can be skipped): people who see the map mark countries, while a form up front
 // lost some before the map. The wishlist isn't asked for here; it's filled in later, from the map.
 type Step = 0 | 1 | 2 | 3;
@@ -41,6 +41,9 @@ export default function OnboardingPage() {
   const [visited, setVisited] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
+  // Countries the photo import already made a trip for; the years step doesn't ask about them again.
+  const [tripped, setTripped] = useState<string[]>([]);
+  const undated = visited.filter((c) => !tripped.includes(c));
   // Countries they colored on the landing page's demo map before signing up.
   const demo = parseDemoPicks(useSyncExternalStore(noSubscribe, readDemoPicksRaw, () => null));
   const demoCount = demo.visited.length + demo.wishlist.length;
@@ -70,7 +73,7 @@ export default function OnboardingPage() {
   const saveVisited = async () => {
     if (step === 1 && visited.length) await setStatuses(visited, "visited");
   };
-  const next = async (to: Step = afterStep(step, visited.length > 0)) => {
+  const next = async (to: Step = afterStep(step, undated.length > 0)) => {
     setSaving(true);
     try {
       await saveVisited();
@@ -163,7 +166,7 @@ export default function OnboardingPage() {
           />
         )}
 
-        {step === 2 && <YearsStep codes={visited} onDone={() => setStep(3)} />}
+        {step === 2 && <YearsStep codes={undated} onDone={() => setStep(3)} />}
 
         {step === 3 && <AboutYouStep me={me} onDone={finish} finishing={saving} />}
 
@@ -173,14 +176,17 @@ export default function OnboardingPage() {
         open={importing}
         onClose={() => setImporting(false)}
         username={me.username}
-        onImported={(codes) => setVisited((v) => [...v, ...codes.filter((c) => !v.includes(c))])}
+        onImported={(codes, tripCodes) => {
+          setVisited((v) => [...v, ...codes.filter((c) => !v.includes(c))]);
+          setTripped((t) => [...t, ...tripCodes]);
+        }}
       />
     </div>
   );
 }
 
-/** The step after `step`; the years step is skipped when nothing was marked as visited. */
-const afterStep = (step: Step, hasVisited: boolean): Step => (step === 1 && !hasVisited ? 3 : (Math.min(3, step + 1) as Step));
+/** The step after `step`; the years step is skipped when there is no visited country left to ask about. */
+const afterStep = (step: Step, hasUndated: boolean): Step => (step === 1 && !hasUndated ? 3 : (Math.min(3, step + 1) as Step));
 
 /** One optional trip year per visited country; each year becomes a trip "Country YEAR", like the year chips. */
 function YearsStep({ codes, onDone }: { codes: string[]; onDone: () => void }) {
