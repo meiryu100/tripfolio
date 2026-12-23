@@ -31,8 +31,8 @@ declare global {
 const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-H4YSTR6P3C";
 // Only the live site counts: local runs and Vercel previews would muddy the numbers.
 const GA_HOSTS = ["www.trip-folio.com", "trip-folio.com"];
-// Pages opened from an email link carry a one-time token in the URL: never load Google there.
-const TOKEN_PAGES = ["/reset-password", "/verify-email"];
+// Pages opened from an email link carry a secret token in the URL: never load Google there.
+const TOKEN_PAGES = ["/reset-password", "/verify-email", "/unsubscribe"];
 // GA's own default is 2 years; 13 months is the usual limit for analytics cookies in the EU.
 const COOKIE_EXPIRES = 60 * 60 * 24 * 395;
 

@@ -106,6 +106,13 @@
       "when": 1795029153244,
       "tag": "0014_signup_country",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798015693391,
+      "tag": "0015_activity_emails",
+      "breakpoints": true
     }
   ]
 }

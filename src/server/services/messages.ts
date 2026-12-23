@@ -6,6 +6,7 @@ import { badRequest, forbidden, HttpError, notFound } from "../http/errors";
 import { rateLimit } from "../http/rate-limit";
 import { deleteObjects, putObject } from "../storage";
 import { processPhoto } from "../storage/images";
+import { emailNewMessage, inBackground, MESSAGE_EMAIL_DELAY_MS } from "./activity-emails";
 import { toUserSummary } from "./mappers";
 import { notify } from "./notifications";
 import { requireUserByUsername } from "./users";
@@ -250,7 +251,9 @@ export async function messageCounts(viewerId: string) {
 
 export async function sendMessage(viewerId: string, username: string, body: string): Promise<Message> {
   const conv = await conversationForSending(viewerId, username);
-  return insertMessage(conv.id, viewerId, { body });
+  const message = await insertMessage(conv.id, viewerId, { body });
+  inBackground(() => emailNewMessage(conv.id, viewerId), MESSAGE_EMAIL_DELAY_MS);
+  return message;
 }
 
 /** Send a photo: re-encoded (location data stripped) and stored privately, readable only by the two people. */
@@ -262,7 +265,9 @@ export async function sendPhoto(viewerId: string, username: string, file: Buffer
     putObject(`${key}/full.webp`, img.full, "image/webp"),
     putObject(`${key}/thumb.webp`, img.thumb, "image/webp"),
   ]);
-  return insertMessage(conv.id, viewerId, { photoKey: key, photoWidth: img.width, photoHeight: img.height });
+  const message = await insertMessage(conv.id, viewerId, { photoKey: key, photoWidth: img.width, photoHeight: img.height });
+  inBackground(() => emailNewMessage(conv.id, viewerId), MESSAGE_EMAIL_DELAY_MS);
+  return message;
 }
 
 /** Every check before sending (blocks, private accounts, request cap, limits); creates the chat if needed. */

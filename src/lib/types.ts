@@ -95,6 +95,8 @@ export interface Me extends UserSummary {
     notifyFollows: boolean;
     notifyTrips: boolean;
     notifyEmail: boolean;
+    emailFollows: boolean;
+    emailMessages: boolean;
     theme: Theme;
   };
 }

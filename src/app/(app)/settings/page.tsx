@@ -134,7 +134,14 @@ export default function SettingsPage() {
         <Group title="Notifications">
           <ToggleRow label="Follow notifications" hint="When someone follows you, unfollows you, or sends you a message request." checked={me.settings.notifyFollows} onChange={(v) => set({ notifyFollows: v })} />
           <ToggleRow label="Trip notifications" hint="When people you follow add a trip." checked={me.settings.notifyTrips} onChange={(v) => set({ notifyTrips: v })} />
-          <ToggleRow label="Email notifications" hint="A weekly email with new trips from people you follow and your next milestone. Only when there's something new." checked={me.settings.notifyEmail} onChange={(v) => set({ notifyEmail: v })} />
+          <ToggleRow label="Weekly email" hint="New trips from people you follow and your next milestone. Only when there's something new." checked={me.settings.notifyEmail} onChange={(v) => set({ notifyEmail: v })} />
+          <ToggleRow
+            label="Follower emails"
+            hint={me.settings.notifyFollows ? "When someone follows you or asks to. At most one a day." : "Off while follow notifications are off."}
+            checked={me.settings.emailFollows}
+            onChange={(v) => set({ emailFollows: v })}
+          />
+          <ToggleRow label="Message emails" hint="When you have a new message you haven't read. We don't include what it says." checked={me.settings.emailMessages} onChange={(v) => set({ emailMessages: v })} />
         </Group>
 
         <Group title="Appearance">

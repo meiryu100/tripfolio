@@ -126,6 +126,8 @@ export const settingsSchema = z
     notifyFollows: z.boolean(),
     notifyTrips: z.boolean(),
     notifyEmail: z.boolean(),
+    emailFollows: z.boolean(),
+    emailMessages: z.boolean(),
     theme: z.enum(["light", "dark", "system"]),
   })
   .partial();

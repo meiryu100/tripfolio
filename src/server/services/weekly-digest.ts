@@ -8,7 +8,7 @@ import { env } from "../env";
 import { mailHtml, sendMail } from "./mailer";
 
 /**
- * The weekly email ("Email notifications" in Settings, off by default — backlog #19): friends'
+ * The weekly email ("Weekly email" in Settings, off by default — backlog #19): friends'
  * new trips of the past week, how far the user is from their next milestone, and a nudge to add a
  * first trip for people who joined in the last month and have none. Sent only when there's
  * something new for them (a friend's trip or the first-trip nudge), so a quiet week sends nothing.
@@ -64,7 +64,7 @@ function digestMail(firstName: string, d: Digest) {
   if (d.firstTripNudge) lines.push("Your map is colored in, but your trips aren't there yet. Add one — only the country is required, dates and photos are optional.");
   if (d.milestone) lines.push(d.milestone);
   const button = d.friendTrips.length ? { label: "See their trips", url: `${env.appUrl}/home` } : { label: "Add a trip", url: `${env.appUrl}/trips` };
-  const footer = "You get this weekly because Email notifications is on. Turn it off in Settings → Notifications.";
+  const footer = "You get this weekly because Weekly email is on. Turn it off in Settings → Notifications.";
   return {
     subject: friend ? (others ? `${friend} and friends added new trips` : `${friend} added a new trip`) : "Your week on Tripfolio",
     text: `${hi}\n\n${lines.join("\n")}\n\n${button.label}: ${button.url}\n\n${footer} ${env.appUrl}/settings`,

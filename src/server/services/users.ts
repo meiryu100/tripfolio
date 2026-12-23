@@ -164,6 +164,8 @@ export async function toMe(u: UserRow): Promise<Me> {
       notifyFollows: u.notifyFollows,
       notifyTrips: u.notifyTrips,
       notifyEmail: u.notifyEmail,
+      emailFollows: u.emailFollows,
+      emailMessages: u.emailMessages,
       theme: u.theme,
     },
   };
