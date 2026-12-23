@@ -12,13 +12,20 @@ export async function recordCampaignStep(campaign: CampaignId, step: CampaignSte
     .onConflictDoUpdate({ target: [t.campaign, t.step, t.device, t.hour], set: { hits: sql`${t.hits} + 1` } });
 }
 
-type Steps = Record<CampaignStep, number>;
+/** A new account from an ad visit. Counting must never get in the way of signing up. */
+export async function countAdSignup(campaign: CampaignId | undefined, step: "signup_email" | "signup_google", userAgent: string | null) {
+  if (campaign) await recordCampaignStep(campaign, step, userAgent).catch((err) => console.error("Ad sign-up not counted:", err));
+}
+
+/** `signup`: accounts created, by email or Google. */
+export type FunnelStep = "landing" | "register" | "signup" | "onboarding" | "done";
+type Steps = Record<FunnelStep, number>;
 export interface CampaignFunnel {
   id: string;
   name: string;
   /** First counted hour; null before anything was counted. */
   since: string | null;
-  total: Steps;
+  total: Steps & { signupGoogle: number };
   /** What the ad brought before our own count, from Vercel Analytics; not part of `total` or `devices`. */
   earlier: { since: string; landing: number; registerAtLeast: number } | null;
   /** Israel-time days, oldest first, without gaps. Home page visits include the earlier ones. */
@@ -29,16 +36,19 @@ export interface CampaignFunnel {
 const STEP_SUMS = sql`
   coalesce(sum(hits) filter (where step = 'landing'), 0)::int    as landing,
   coalesce(sum(hits) filter (where step = 'register'), 0)::int   as register,
-  coalesce(sum(hits) filter (where step = 'onboarding'), 0)::int as onboarding`;
+  coalesce(sum(hits) filter (where step in ('signup_email', 'signup_google')), 0)::int as signup,
+  coalesce(sum(hits) filter (where step = 'onboarding'), 0)::int as onboarding,
+  coalesce(sum(hits) filter (where step = 'done'), 0)::int       as done`;
 
-/** The newest ad's path from the home page to onboarding. */
+/** The newest ad's path from the home page to the end of onboarding. */
 export async function getCampaignFunnel(): Promise<CampaignFunnel> {
   const { id, name, earlier }: { id: string; name: string; earlier?: EarlierVisits } = CAMPAIGNS[0];
   const earlierDays = Object.entries(earlier?.landingByDay ?? {}).sort(([a], [b]) => a.localeCompare(b));
   const earlierRows = sql.join(earlierDays.map(([day, hits]) => sql` union all select 'landing', ${hits}::int, ${day}::date`), sql``);
   const from = sql`from ${schema.campaignSteps} where campaign = ${id}`;
   const [total, days, devices] = await Promise.all([
-    db.execute<Steps & { since: string | null }>(sql`select ${STEP_SUMS}, to_char(min(hour) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as since ${from}`),
+    db.execute<CampaignFunnel["total"] & { since: string | null }>(sql`select ${STEP_SUMS},
+      coalesce(sum(hits) filter (where step = 'signup_google'), 0)::int as "signupGoogle", to_char(min(hour) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as since ${from}`),
     db.execute<{ day: string } & Steps>(sql`
       with s as (select step, hits, (hour at time zone 'Asia/Jerusalem')::date as d ${from}${earlierRows}),
            -- The last two weeks at most, so the bars stay readable.

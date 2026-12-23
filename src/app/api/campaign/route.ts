@@ -7,7 +7,7 @@ import { recordCampaignStep } from "@/server/services/campaign-steps";
 export const POST = route({ auth: false }, async ({ req, session }) => {
   const { campaign, step } = await parseBody(req, campaignStepSchema);
   const userAgent = req.headers.get("user-agent");
-  // Members who click the ad aren't new visitors, and onboarding is only reached signed in.
-  if (detectBot(userAgent) || Boolean(session) !== (step === "onboarding")) return;
+  // Members who click the ad aren't new visitors, and onboarding is only reached (and finished) signed in.
+  if (detectBot(userAgent) || Boolean(session) !== (step === "onboarding" || step === "done")) return;
   await recordCampaignStep(campaign, step, userAgent);
 });

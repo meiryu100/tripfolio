@@ -1,3 +1,4 @@
+import type { CampaignStep } from "@/lib/campaign";
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
@@ -174,7 +175,7 @@ export const campaignSteps = pgTable(
   "campaign_steps",
   {
     campaign: text("campaign").notNull(),
-    step: text("step").$type<"landing" | "register" | "onboarding">().notNull(),
+    step: text("step").$type<CampaignStep>().notNull(),
     device: text("device").notNull(),
     hour: timestamp("hour", { withTimezone: true }).notNull(),
     hits: integer("hits").notNull().default(1),

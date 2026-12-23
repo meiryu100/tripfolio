@@ -26,19 +26,25 @@ export function currentCampaign() {
   return campaign;
 }
 
+/** Counts a step, once per visit, if the visit came from an ad. */
+export function countCampaignStep(step: CampaignStep) {
+  const id = currentCampaign();
+  if (!id || sent.has(step)) return;
+  sent.add(step);
+  fetch("/api/campaign", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ campaign: id, step }),
+    keepalive: true, // still sent if they move on right away
+  }).catch(() => {});
+}
+
 export function CampaignSteps() {
   const pathname = usePathname();
   useEffect(() => {
-    const id = currentCampaign();
+    currentCampaign(); // on every first page, before moving on drops it from the address (the confirm-email link)
     const step = stepForPath(pathname);
-    if (!id || !step || sent.has(step)) return;
-    sent.add(step);
-    fetch("/api/campaign", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ campaign: id, step }),
-      keepalive: true, // still sent if they move on right away
-    }).catch(() => {});
+    if (step) countCampaignStep(step);
   }, [pathname]);
   return null;
 }

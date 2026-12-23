@@ -23,6 +23,7 @@ import { toast } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import { aboutYouSchema } from "@/lib/validation";
 import mark from "../../../public/brand/tripfolio-mark.png";
+import { countCampaignStep } from "@/features/campaign/campaign-steps";
 import { appHome } from "@/lib/app-home";
 
 // Welcome → visited → "when did you go?" (only countries without a trip yet) → about you. The map comes first and
@@ -91,6 +92,7 @@ export default function OnboardingPage() {
       await completeOnboarding();
       qc.setQueryData<Me | null>(meKey, (m) => (m ? { ...m, onboarded: true } : m));
       qc.invalidateQueries({ queryKey: ["map"] });
+      countCampaignStep("done");
       router.replace(appHome());
     } catch (e) {
       toast(errorMessage(e), "error");

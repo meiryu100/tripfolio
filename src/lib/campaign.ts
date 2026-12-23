@@ -1,5 +1,5 @@
 /**
- * The ads whose path to sign-up we count for the admin page: home page → /register → /onboarding.
+ * The ads whose path we count for the admin page: home page → /register → signed up → /onboarding → done.
  * Newest first; the admin page shows the first one. Only campaigns listed here are counted, so a
  * made-up utm_campaign can't fill the table. To count a new ad, add its utm_campaign on top.
  */
@@ -21,15 +21,17 @@ export interface EarlierVisits {
 }
 
 export type CampaignId = (typeof CAMPAIGNS)[number]["id"];
-export const CAMPAIGN_STEPS = ["landing", "register", "onboarding"] as const;
-export type CampaignStep = (typeof CAMPAIGN_STEPS)[number];
+/** Steps the browser reports. "done" is finishing (or skipping through) onboarding. */
+export const CAMPAIGN_STEPS = ["landing", "register", "onboarding", "done"] as const;
+/** Plus the ones the server counts when it creates the account. Email sign-ups still have to click the link we send. */
+export type CampaignStep = (typeof CAMPAIGN_STEPS)[number] | "signup_email" | "signup_google";
 
 /** Carries the campaign through full page loads (Google sign-in, the confirm-email link). */
 export const CAMPAIGN_PARAM = "c";
 
 export const knownCampaign = (v: string | null | undefined): CampaignId | undefined => CAMPAIGNS.find((c) => c.id === v?.trim().toLowerCase())?.id;
 
-export function stepForPath(pathname: string): CampaignStep | undefined {
+export function stepForPath(pathname: string): (typeof CAMPAIGN_STEPS)[number] | undefined {
   if (pathname === "/") return "landing";
   if (pathname === "/register") return "register";
   if (pathname === "/onboarding") return "onboarding";
