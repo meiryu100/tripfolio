@@ -71,24 +71,26 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* ── Hero: headline beside a pastel illustration (above it on phones), then the live map card ── */}
+      {/* ── Hero: headline beside a pastel illustration (above it on phones), then the live map card.
+          On phones it stays short enough that "Start your map" shows above the cookie banner. ── */}
       <section className="relative mx-auto max-w-6xl px-4 pt-4 pb-20 sm:px-6 sm:pt-10 lg:pt-14">
-        <div className="grid items-center gap-6 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
+        <div className="grid items-center gap-3 sm:gap-6 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
           <div className="animate-rise-soft relative z-10 text-center lg:text-left">
-            <p className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full bg-surface px-4 py-1.5 text-sm font-bold text-brand shadow-soft lg:mx-0">
+            <p className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full bg-surface px-4 sm:mb-5 py-1.5 text-sm font-bold text-brand shadow-soft lg:mx-0">
               <Globe2 className="size-4" aria-hidden /> The free travel map app
             </p>
-            <h1 className="text-[40px] leading-[1.04] font-extrabold tracking-[-0.035em] sm:text-6xl lg:text-[64px]">
+            <h1 className="text-[36px] leading-[1.04] font-extrabold tracking-[-0.035em] sm:text-6xl lg:text-[64px]">
               Your world.
               <br />
               <span className="text-gradient">Your journeys.</span>
               <br />
               Your memories.
             </h1>
-            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg lg:mx-0">
-              Tripfolio is a free travel map app: map every country you&apos;ve been to, keep the stories behind them, and explore the world through other travelers.
+            <p className="mx-auto mt-3 max-w-xl text-base leading-normal text-muted sm:mt-5 sm:text-lg sm:leading-relaxed lg:mx-0">
+              <span className="hidden sm:inline">Tripfolio is a free travel map app: map</span>
+              <span className="sm:hidden">Map</span> every country you&apos;ve been to, keep the stories behind them, and explore the world through other travelers.
             </p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+            <div className="mt-4 flex flex-col justify-center gap-3 sm:mt-8 sm:flex-row lg:justify-start">
               <Link
                 href={me ? "/home" : "/register"}
                 onClick={() => trackClick("start_map_hero", { signed_in: me ? "yes" : "no" })}
@@ -104,8 +106,8 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="relative order-first mx-auto w-full max-w-[320px] sm:max-w-md lg:order-none lg:max-w-none">
-            <SkyScene className="w-full" />
+          <div className="relative order-first mx-auto w-full max-w-[320px] max-sm:[@media(max-height:600px)]:hidden sm:max-w-md lg:order-none lg:max-w-none">
+            <SkyScene className="w-[46%] sm:w-full" />
             <Parallax speed={-0.1} className="absolute top-[4%] right-0 sm:right-2">
               <div className="animate-float rounded-3xl bg-surface px-4 py-3 shadow-float sm:px-5 sm:py-4 dark:border dark:border-border">
                 <p className="font-heading text-2xl font-extrabold tracking-tight text-visited sm:text-3xl">
