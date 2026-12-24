@@ -21,8 +21,15 @@ export interface EarlierVisits {
 }
 
 export type CampaignId = (typeof CAMPAIGNS)[number]["id"];
+/**
+ * What visitors do on /register, once per visit each. "form" is seeing the page: the same visits as
+ * "register", counted again because these started later and need their own total to compare with.
+ * "form_start" is typing anything or pressing either button.
+ */
+export const FORM_STEPS = ["form", "form_start", "press_email", "press_google", "form_error", "error_email", "error_password", "error_other"] as const;
+export type FormStep = (typeof FORM_STEPS)[number];
 /** Steps the browser reports. "done" is finishing (or skipping through) onboarding. */
-export const CAMPAIGN_STEPS = ["landing", "register", "onboarding", "done"] as const;
+export const CAMPAIGN_STEPS = ["landing", "register", ...FORM_STEPS, "onboarding", "done"] as const;
 /** Plus the ones the server counts when it creates the account. Email sign-ups still have to click the link we send. */
 export type CampaignStep = (typeof CAMPAIGN_STEPS)[number] | "signup_email" | "signup_google";
 
