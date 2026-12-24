@@ -95,12 +95,13 @@ export async function register(input: { email: string; password: string; ref?: s
     return;
   }
   if (existing) {
-    // An unconfirmed sign-up for this address: whoever confirms it now uses this password.
+    // An unconfirmed sign-up for this address. A different password may be a stranger's, and we
+    // can't tell which one is the owner's, so neither is kept: confirming the link still opens the
+    // account, and the owner sets a password then. Once removed it stays removed until they do.
+    // (Comparing also costs the same work as a real sign-up, so timing doesn't tell.)
+    const same = await verifyPassword(password, existing.passwordHash ?? (await getDummyHash()));
+    if (!same) await db.update(schema.users).set({ passwordHash: null }).where(eq(schema.users.id, existing.id));
     // Older links stop working, so only the newest email opens the account.
-    await db
-      .update(schema.users)
-      .set({ passwordHash: await hashPassword(password) })
-      .where(eq(schema.users.id, existing.id));
     await sendVerification(existing, existing.email, "signup", campaign);
     return;
   }
