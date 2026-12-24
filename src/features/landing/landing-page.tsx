@@ -59,11 +59,11 @@ export function LandingPage() {
             </Link>
           ) : (
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <Link href="/login" onClick={() => trackClick("login_header")} className={buttonClass("secondary", "md", "h-10 px-3.5 sm:h-11 sm:px-5")}>
+              <Link href="/login" onClick={() => trackClick("login_header")} className={buttonClass("secondary", "md", "h-10 px-3.5 max-[359px]:px-2 max-[359px]:text-[13px] sm:h-11 sm:px-5")}>
                 Log In
               </Link>
-              <Link href="/register" onClick={() => trackClick("get_started_header")} className={buttonClass("primary", "md", "h-10 px-3.5 sm:h-11 sm:px-5")}>
-                <span className="sm:hidden">Start</span>
+              <Link href="/register" onClick={() => trackClick("get_started_header")} className={buttonClass("primary", "md", "h-10 px-3.5 max-[359px]:px-2 max-[359px]:text-[13px] sm:h-11 sm:px-5")}>
+                <span className="sm:hidden">Sign Up</span>
                 <span className="hidden sm:inline">Get Started</span>
               </Link>
             </div>

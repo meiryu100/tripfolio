@@ -2,8 +2,8 @@ import Link from "next/link";
 import { buttonClass } from "@/components/button-class";
 
 // "Log In" + "Get Started" for the public page headers. On phones the buttons are tighter and the
-// primary says "Start", so the logo is never covered (down to 320px).
-const compact = "h-10 px-3.5 sm:h-11 sm:px-5";
+// primary says "Sign Up", so the logo is never covered (down to 320px).
+const compact = "h-10 px-3.5 max-[359px]:px-2 max-[359px]:text-[13px] sm:h-11 sm:px-5";
 
 export function HeaderAuthButtons() {
   return (
@@ -12,7 +12,7 @@ export function HeaderAuthButtons() {
         Log In
       </Link>
       <Link href="/register" className={buttonClass("primary", "md", compact)}>
-        <span className="sm:hidden">Start</span>
+        <span className="sm:hidden">Sign Up</span>
         <span className="hidden sm:inline">Get Started</span>
       </Link>
     </div>
