@@ -1,6 +1,6 @@
 import "server-only";
 import { sql } from "drizzle-orm";
-import { CAMPAIGNS, type CampaignId, type CampaignStep, type EarlierVisits } from "@/lib/campaign";
+import { CAMPAIGNS, FORM_STEPS, type CampaignId, type CampaignStep, type EarlierVisits, type FormStep } from "@/lib/campaign";
 import { deviceFromUserAgent, type Device } from "@/lib/device";
 import { db, schema } from "../db";
 
@@ -26,6 +26,8 @@ export interface CampaignFunnel {
   /** First counted hour; null before anything was counted. */
   since: string | null;
   total: Steps & { signupGoogle: number };
+  /** On /register, since that started being counted; null until then. `signedUp` is by email, from that hour on. */
+  form: (Record<FormStep, number> & { since: string; signedUp: number }) | null;
   /** What the ad brought before our own count, from Vercel Analytics; not part of `total` or `devices`. */
   earlier: { since: string; landing: number; registerAtLeast: number } | null;
   /** Israel-time days, oldest first, without gaps. Home page visits include the earlier ones. */
@@ -46,7 +48,7 @@ export async function getCampaignFunnel(): Promise<CampaignFunnel> {
   const earlierDays = Object.entries(earlier?.landingByDay ?? {}).sort(([a], [b]) => a.localeCompare(b));
   const earlierRows = sql.join(earlierDays.map(([day, hits]) => sql` union all select 'landing', ${hits}::int, ${day}::date`), sql``);
   const from = sql`from ${schema.campaignSteps} where campaign = ${id}`;
-  const [total, days, devices] = await Promise.all([
+  const [total, days, devices, form] = await Promise.all([
     db.execute<CampaignFunnel["total"] & { since: string | null }>(sql`select ${STEP_SUMS},
       coalesce(sum(hits) filter (where step = 'signup_google'), 0)::int as "signupGoogle", to_char(min(hour) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as since ${from}`),
     db.execute<{ day: string } & Steps>(sql`
@@ -55,13 +57,21 @@ export async function getCampaignFunnel(): Promise<CampaignFunnel> {
            span as (select generate_series(greatest(min(d), max(d) - 13), max(d), '1 day')::date as d from s)
       select to_char(span.d, 'YYYY-MM-DD') as day, ${STEP_SUMS} from span left join s using (d) group by span.d order by span.d`),
     db.execute<{ device: Device | "unknown" } & Steps>(sql`select device, ${STEP_SUMS} ${from} group by device`),
+    db.execute<{ step: FormStep | "signup_email"; hits: number; since: string }>(sql`
+      with s as (select step, hits, hour ${from}), start as (select min(hour) as hour from s where step = 'form')
+      select step, sum(hits)::int as hits, to_char(start.hour at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as since
+      from s join start on s.hour >= start.hour group by step, start.hour`),
   ]);
   const { since, ...sums } = total.rows[0];
+  const hits = (step: FormStep | "signup_email") => form.rows.find((r) => r.step === step)?.hits ?? 0;
   return {
     id,
     name,
     since,
     total: sums,
+    form: form.rows.length
+      ? { ...(Object.fromEntries(FORM_STEPS.map((s) => [s, hits(s)])) as Record<FormStep, number>), since: form.rows[0].since, signedUp: hits("signup_email") }
+      : null,
     earlier: earlier && earlierDays.length ? { since: earlierDays[0][0], landing: earlierDays.reduce((n, [, hits]) => n + hits, 0), registerAtLeast: earlier.registerAtLeast } : null,
     days: days.rows,
     devices: devices.rows,

@@ -148,6 +148,51 @@ function Devices({ devices, landing }: { devices: CampaignFunnel["devices"]; lan
   );
 }
 
+/** What people did on the sign-up page: never tried, or tried and got stuck. */
+function SignupForm({ form }: { form: CampaignFunnel["form"] }) {
+  const rows = form && [
+    { label: "ראו את עמוד ההרשמה", n: form.form },
+    { label: "יצאו בלי לגעת בכלום", n: Math.max(0, form.form - form.form_start) },
+    { label: "התחילו (הקלידו או לחצו על כפתור)", n: form.form_start },
+    { label: "לחצו על Create Account", n: form.press_email },
+    { label: "קיבלו שגיאה", n: form.form_error },
+    { label: "נרשמו במייל", n: form.signedUp },
+    { label: "לחצו על Google", n: form.press_google },
+  ];
+  return (
+    <div className="mt-8">
+      <h3 className="text-sm font-medium">מה עשו בעמוד ההרשמה</h3>
+      {form && rows ? (
+        <>
+          <p className="mt-0.5 mb-3 text-xs text-muted">נספר מ-{dateTime.format(new Date(form.since))} · האחוז הוא מתוך מי שראו את העמוד מאז</p>
+          <ul className="grid gap-2.5">
+            {rows.map((r) => (
+              <li key={r.label} className="text-sm">
+                <div className="flex justify-between gap-3">
+                  <span>{r.label}</span>
+                  <span className="font-bold tabular-nums">
+                    {fmt.format(r.n)} <span className="font-normal text-muted">({pct(share(r.n, form.form))})</span>
+                  </span>
+                </div>
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface-2">
+                  <div className="h-full rounded-full bg-brand" style={{ width: `${(share(r.n, form.form) ?? 0) * 100}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          {form.form_error > 0 && (
+            <p className="mt-3 rounded-xl bg-surface-2 px-4 py-3 text-sm">
+              השגיאות: {fmt.format(form.error_email)} באימייל, {fmt.format(form.error_password)} בסיסמה, {fmt.format(form.error_other)} אחרות. אותו ביקור יכול להופיע ביותר מאחת, וגם מי שקיבל שגיאה יכול היה להצליח אחר כך.
+            </p>
+          )}
+        </>
+      ) : (
+        <p className="mt-2 text-sm text-muted">יופיע כאן אחרי הכניסה הבאה מהמודעה לעמוד ההרשמה.</p>
+      )}
+    </div>
+  );
+}
+
 /** Everyone the ad brought since it started: the earlier visitors from Vercel, plus our own count. */
 function SinceStart({ earlier, counted }: { earlier: NonNullable<CampaignFunnel["earlier"]>; counted: number }) {
   return (
@@ -200,6 +245,7 @@ export function CampaignFunnelPanel({ funnel }: { funnel: CampaignFunnel }) {
       ) : (
         <p className="mt-4 text-sm text-muted">השלבים והאחוזים יופיעו כאן אחרי הכניסה הבאה מהמודעה.</p>
       )}
+      <SignupForm form={funnel.form} />
       {funnel.days.length > 0 && (
         <div className="mt-8">
           <h3 className="mb-3 text-sm font-medium">לפי יום</h3>

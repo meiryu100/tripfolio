@@ -10,8 +10,15 @@ import { ResendVerification } from "@/components/resend-verification";
 import { SocialButtons } from "@/components/social-buttons";
 import { Button, FormError, Input } from "@/components/ui";
 import { useRegister } from "@/features/auth/api";
+import { countCampaignStep } from "@/features/campaign/campaign-steps";
 import { ApiError, errorMessage } from "@/lib/api-client";
 import { registerSchema } from "@/lib/validation";
+
+/** For the ad funnel in admin: which part of the form got in the way. Never what was typed. */
+function countErrors(fields: string[]) {
+  countCampaignStep("form_error");
+  for (const f of fields) countCampaignStep(f === "email" ? "error_email" : f === "password" ? "error_password" : "error_other");
+}
 
 const noSubscribe = () => () => {};
 function readRef() {
@@ -31,15 +38,21 @@ export default function RegisterPage() {
   // Unknown or misspelled invite username: drop the "Join @…" wording (sign-up still passes ref on).
   const [inviterMissing, setInviterMissing] = useState(false);
   const inviter = inviterMissing ? null : ref;
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    countCampaignStep("form_start");
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     trackClick("create_account");
+    countCampaignStep("form_start");
+    countCampaignStep("press_email");
     setFormError(null);
     const parsed = registerSchema.safeParse(form);
     if (!parsed.success) {
       setErrors(Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])));
+      countErrors(parsed.error.issues.map((i) => String(i.path[0])));
       return;
     }
     setErrors({});
@@ -47,6 +60,7 @@ export default function RegisterPage() {
     register.mutate({ ...parsed.data, ref: ref ?? undefined }, {
       onSuccess: () => setSentTo(parsed.data.email),
       onError: (err) => {
+        countErrors([(err instanceof ApiError && err.field) || "other"]);
         if (err instanceof ApiError && err.field) setErrors({ [err.field]: err.message });
         else setFormError(errorMessage(err));
       },

@@ -22,7 +22,10 @@ export function currentCampaign() {
   // Reloading or coming back to the page isn't another visit.
   const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
   const step = stepForPath(window.location.pathname);
-  if (step && nav && nav.type !== "navigate") sent.add(step);
+  if (step && nav && nav.type !== "navigate") {
+    sent.add(step);
+    if (step === "register") sent.add("form");
+  }
   return campaign;
 }
 
@@ -45,6 +48,7 @@ export function CampaignSteps() {
     currentCampaign(); // on every first page, before moving on drops it from the address (the confirm-email link)
     const step = stepForPath(pathname);
     if (step) countCampaignStep(step);
+    if (step === "register") countCampaignStep("form");
   }, [pathname]);
   return null;
 }
