@@ -45,12 +45,13 @@ function Funnel({ total }: { total: CampaignFunnel["total"] }) {
           >
             <span className="text-xs font-medium sm:text-sm">{s.label}</span>
             <span className="text-2xl leading-tight font-bold tabular-nums">
-              {fmt.format(total[s.key])} <span className="text-base font-semibold">({pct(share(total[s.key], total.landing))})</span>
+              {fmt.format(total[s.key])}
+              {i > 0 && <span className="text-base font-semibold"> ({pct(share(total[s.key], total[STEPS[i - 1].key]))})</span>}
             </span>
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-center text-xs text-muted">האחוז בסוגריים הוא מתוך כל מי שנכנס לאתר מהמודעה</p>
+      <p className="mt-3 text-center text-xs text-muted">האחוז בסוגריים הוא מתוך השלב שמעליו</p>
       <p className="mt-3 rounded-xl bg-surface-2 px-4 py-3 text-sm">
         מתוך {fmt.format(total.signup)} שנרשמו: {fmt.format(total.signup - total.signupGoogle)} במייל, וצריכים ללחוץ על הכפתור במייל, ו-{fmt.format(total.signupGoogle)} עם Google, שממשיכים ישר.
         {waiting > 0 && <strong> {fmt.format(waiting)} עוד לא לחצו על הכפתור במייל.</strong>}
