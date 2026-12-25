@@ -27,7 +27,9 @@ export const ACCOUNT_LIMITS = {
   login: { max: 10, window: 15 * 60, shared: true },
   /** Sign-up / verification / reset emails to one address (counted per kind; over it the send is skipped). */
   email: { max: 5, window: 60 * 60, shared: true },
-} satisfies Record<string, Limit>;
+  /** "New message" emails to one person, from all senders together (over it the send is skipped). */
+  messageEmail: { max: 5, window: 24 * 60 * 60, shared: true },
+}satisfies Record<string, Limit>;
 
 export async function rateLimit(key: string, limit: Limit) {
   const { count, resetAt } = limit.shared ? await countShared(key, limit) : countLocal(key, limit);
