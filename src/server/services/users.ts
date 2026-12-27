@@ -7,6 +7,7 @@ import { db, schema } from "../db";
 import type { UserRow } from "../db/schema";
 import { env } from "../env";
 import { conflict, HttpError, notFound } from "../http/errors";
+import { limitPhotoUploads } from "../http/rate-limit";
 import { deleteObjects, putObject } from "../storage";
 import { processPhoto } from "../storage/images";
 import { mailHtml, sendMail } from "./mailer";
@@ -314,6 +315,7 @@ export async function changePassword(user: UserRow, sessionId: string, current: 
 }
 
 export async function setAvatar(user: UserRow, file: Buffer) {
+  await limitPhotoUploads(user.id);
   const img = await processPhoto(file, { full: 512, thumb: 128 });
   const key = `avatars/${user.id}/${crypto.randomUUID()}`;
   await putObject(`${key}.webp`, img.full, "image/webp");

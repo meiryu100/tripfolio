@@ -24,6 +24,8 @@ export const LIMITS = {
 
 /** Per account, on top of the per-IP limit: slows password guessing spread over many IPs. */
 export const ACCOUNT_LIMITS = {
+  /** Photos one person can upload (trips, chats and avatar together), so nobody can fill our storage. */
+  photos: { max: 200, window: 24 * 60 * 60, shared: true },
   login: { max: 10, window: 15 * 60, shared: true },
   /** Sign-up / verification / reset emails to one address (counted per kind; over it the send is skipped). */
   email: { max: 5, window: 60 * 60, shared: true },
@@ -35,6 +37,13 @@ export async function rateLimit(key: string, limit: Limit) {
     const retry = Math.max(1, Math.ceil((resetAt - Date.now()) / 1000));
     throw new HttpError("RATE_LIMITED", `Too many requests. Try again in ${formatWait(retry)}.`);
   }
+}
+
+/** Counts one photo upload; call it before decoding and storing the image. */
+export async function limitPhotoUploads(userId: string) {
+  const { count } = await countShared(`photos:${userId}`, ACCOUNT_LIMITS.photos);
+  if (count > ACCOUNT_LIMITS.photos.max)
+    throw new HttpError("RATE_LIMITED", `You can add up to ${ACCOUNT_LIMITS.photos.max} photos a day. Try again tomorrow.`);
 }
 
 const formatWait = (s: number) => (s < 90 ? `${s}s` : `${Math.ceil(s / 60)} minutes`);

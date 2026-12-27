@@ -1,8 +1,10 @@
 import "server-only";
 import { and, desc, eq, inArray, lt, or } from "drizzle-orm";
 import { db, schema } from "../db";
+import type { UserRow } from "../db/schema";
 import { toUserSummary } from "./mappers";
 import { decodeCursor, encodeCursor } from "./pagination";
+import { getRelationships, NO_RELATIONSHIP, visibilityFor } from "./privacy";
 import type { AppNotification, NotificationType, Page } from "@/lib/types";
 
 /** Create a notification, honouring the recipient's preferences. */
@@ -59,11 +61,16 @@ export async function listNotifications(userId: string, cursor: string | undefin
     .orderBy(desc(schema.notifications.createdAt), desc(schema.notifications.id))
     .limit(limit + 1);
 
-  const items = rows.slice(0, limit).map(({ n, actor, trip }) => ({
+  const page = rows.slice(0, limit);
+  const rels = await getRelationships(userId, [...new Set(page.filter((r) => r.trip).map((r) => r.actor.id))]);
+  // The author may have hidden their trips, gone private or removed this follower since: then the trip isn't shown.
+  const mayOpen = (actor: UserRow) => visibilityFor(actor, userId, rels.get(actor.id) ?? NO_RELATIONSHIP).trips;
+
+  const items = page.map(({ n, actor, trip }) => ({
     id: n.id,
     type: n.type,
     actor: toUserSummary(actor),
-    trip: trip ? { id: trip.id, title: trip.title, countryCode: trip.countryCode } : null,
+    trip: trip && mayOpen(actor) ? { id: trip.id, title: trip.title, countryCode: trip.countryCode } : null,
     read: n.read,
     createdAt: n.createdAt.toISOString(),
   }));

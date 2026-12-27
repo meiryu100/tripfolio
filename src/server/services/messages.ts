@@ -3,7 +3,7 @@ import { and, count, desc, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
 import { db, schema } from "../db";
 import type { UserRow } from "../db/schema";
 import { badRequest, forbidden, HttpError, notFound } from "../http/errors";
-import { rateLimit } from "../http/rate-limit";
+import { limitPhotoUploads, rateLimit } from "../http/rate-limit";
 import { deleteObjects, putObject } from "../storage";
 import { processPhoto } from "../storage/images";
 import { emailNewMessage, inBackground, MESSAGE_EMAIL_DELAY_MS } from "./activity-emails";
@@ -259,6 +259,7 @@ export async function sendMessage(viewerId: string, username: string, body: stri
 /** Send a photo: re-encoded (location data stripped) and stored privately, readable only by the two people. */
 export async function sendPhoto(viewerId: string, username: string, file: Buffer): Promise<Message> {
   const conv = await conversationForSending(viewerId, username);
+  await limitPhotoUploads(viewerId);
   const img = await processPhoto(file, { full: 1600, thumb: 480 });
   const key = `messages/${conv.id}/${crypto.randomUUID()}`;
   await Promise.all([

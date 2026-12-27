@@ -5,10 +5,10 @@ import type { UserRow } from "../db/schema";
 import { forbidden } from "../http/errors";
 import type { Relationship, Visibility } from "@/lib/types";
 
-const NONE: Relationship = { following: false, requested: false, followsYou: false, friends: false };
+export const NO_RELATIONSHIP: Relationship = { following: false, requested: false, followsYou: false, friends: false };
 
 export async function getRelationship(viewerId: string | null | undefined, otherId: string): Promise<Relationship> {
-  if (!viewerId || viewerId === otherId) return NONE;
+  if (!viewerId || viewerId === otherId) return NO_RELATIONSHIP;
   const rows = await db
     .select()
     .from(schema.follows)
@@ -40,7 +40,7 @@ export async function getRelationships(viewerId: string | null | undefined, othe
     );
   for (const id of otherIds) {
     if (id === viewerId) {
-      map.set(id, NONE);
+      map.set(id, NO_RELATIONSHIP);
       continue;
     }
     const out = rows.find((r) => r.followerId === viewerId && r.followingId === id);
