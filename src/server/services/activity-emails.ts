@@ -3,7 +3,10 @@ import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { after } from "next/server";
 import { db, schema } from "../db";
 import { env } from "../env";
+import { HttpError } from "../http/errors";
+import { ACCOUNT_LIMITS, rateLimit } from "../http/rate-limit";
 import { mailHtml, sendMail } from "./mailer";
+import { oneLine } from "@/lib/validation";
 
 /**
  * Emails about activity: new followers (and follow requests), and unread messages. On by default,
@@ -11,7 +14,8 @@ import { mailHtml, sendMail } from "./mailer";
  *
  * - Followers: the first one is emailed right away, then at most one email a day; the daily cron
  *   collects the rest. Nobody is emailed about the same follower twice.
- * - Messages: one email per unread stretch of a chat, not one per message. It waits half a minute
+ * - Messages: one email per unread stretch of a chat, not one per message, and at most five a day
+ *   to one person. It waits half a minute
  *   and is skipped if the message was read by then (an open chat marks it read within seconds). What the message says is never in the email.
  *
  * Every send is claimed in `activity_emails` first, so two requests at once can't both send.
@@ -43,11 +47,14 @@ interface Person extends Record<string, unknown> {
   last_name: string;
 }
 
-/** Names are typed by users: a word joiner after dots and slashes keeps mail apps from turning one into a link. */
-const noLink = (s: string) => s.replace(/[.:/]/g, "$&\u2060");
+/**
+ * Names are typed by users (or come from Google): keep them on one line, and a word joiner after
+ * dots (look-alikes too) and slashes keeps mail apps from turning one into a link.
+ */
+const noLink = (s: string) => oneLine(s).replace(/[.:/。．｡]/g, "$&\u2060");
 
 /** "Traveler" is sign-up's placeholder until the user sets a name. */
-const nameOf = (p: Person) => noLink(p.first_name === "Traveler" && !p.last_name ? `@${p.username}` : `${p.first_name} ${p.last_name}`.trim());
+const nameOf = (p: Person) => noLink(p.first_name === "Traveler" && !p.last_name ? `@${p.username}` : `${p.first_name} ${p.last_name}`);
 
 type Recipient = Pick<typeof schema.users.$inferSelect, "email" | "firstName" | "unsubscribeToken">;
 export type UnsubscribeKind = "follows" | "messages";
@@ -120,6 +127,20 @@ export async function emailNewFollowers(userId: string) {
 
 // ─── Messages ────────────────────────────────────────────────────────────────
 
+/**
+ * Caps message emails to one person across all senders, so many accounts writing at once can't
+ * flood an inbox or use up the sending quota. Over it the email is skipped, not held for later.
+ */
+async function underMessageCap(userId: string) {
+  try {
+    await rateLimit(`email:messages:${userId}`, ACCOUNT_LIMITS.messageEmail);
+    return true;
+  } catch (err) {
+    if (err instanceof HttpError && err.code === "RATE_LIMITED") return false;
+    throw err;
+  }
+}
+
 /** Tell the other person in the chat that `senderId` wrote to them. */
 export async function emailNewMessage(conversationId: string, senderId: string) {
   const { rows } = await db.execute<Person & { user_id: string; state: string; initiator_id: string }>(sql`
@@ -144,8 +165,10 @@ export async function emailNewMessage(conversationId: string, senderId: string) 
         SELECT last_read_at FROM ${schema.conversationMembers} WHERE conversation_id = ${conversationId} AND user_id = ${chat.user_id}))
     RETURNING 1`);
   if (!claimed.length) return false;
+  // After the claim, so only emails that would really go out count towards the cap.
+  if (!(await underMessageCap(chat.user_id))) return false;
 
-  const to = await db.query.users.findFirst({ where: eq(schema.users.id, chat.user_id) });
+  const to =await db.query.users.findFirst({ where: eq(schema.users.id, chat.user_id) });
   if (!to) return false;
   const name = nameOf(chat);
   const request = chat.state === "REQUEST" && chat.initiator_id === senderId;

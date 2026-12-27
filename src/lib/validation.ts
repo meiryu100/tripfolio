@@ -54,10 +54,13 @@ export const genderSchema = z.enum(GENDERS, { message: "Please choose male or fe
 // Zero-width space / joiners / word joiner / BOM: `trim()` keeps them, so a name made only of them looked filled in.
 const ZERO_WIDTH = /[​-‍⁠﻿]/g;
 
+/** Line breaks, tabs and other control characters become a space: names go into email subjects and text. */
+export const oneLine = (s: string) => s.replace(/[\s\p{Cc}]+/gu, " ").trim();
+
 const nameSchema = (label: string) =>
   z
     .string()
-    .transform((s) => s.replace(ZERO_WIDTH, ""))
+    .transform((s) => oneLine(s.replace(ZERO_WIDTH, "")))
     .pipe(z.string().trim().min(1, `${label} is required.`).max(50, `${label} can be up to 50 characters.`));
 
 export const campaignSchema = z.enum(CAMPAIGNS.map((c) => c.id));
