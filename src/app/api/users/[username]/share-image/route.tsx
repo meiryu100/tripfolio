@@ -21,7 +21,7 @@ const mark = `data:image/png;base64,${readFileSync(join(process.cwd(), "public/b
 const WIDTH = 1200;
 const HEIGHT = 630;
 // The map must fit under a 2-line title and the subtitle, so its height is capped too.
-const MAP_SIZE = mapImageSize(940, 350);
+const MAP_SIZE = mapImageSize(940, 340);
 
 export async function GET(_req: Request, ctx: { params: Promise<{ username: string }> }) {
   try {
@@ -38,8 +38,10 @@ export async function GET(_req: Request, ctx: { params: Promise<{ username: stri
       <div style={{ width: WIDTH, height: HEIGHT, display: "flex", flexDirection: "column", background: "linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 100%)", padding: "44px 56px 28px", fontFamily: SHARE_FONT }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0, maxWidth: 820, marginRight: 24 }}>
-            {/* break-all: satori won't break a long unbroken name; two lines max so the map keeps its room. */}
-            <div style={{ display: "flex", fontSize: 56, fontWeight: 700, color: "#0c4a6e", lineHeight: 1.1, wordBreak: "break-all", maxHeight: 124, overflow: "hidden" }}>{title}</div>
+            {/* Break between words, inside one only if it can't fit a line. Two lines, then "…", so
+                the map keeps its room. Satori's lineClamp needs display: block; no fixed height, which
+                would cut the tails of g, y and p. */}
+            <div style={{ display: "block", fontSize: 56, fontWeight: 700, color: "#0c4a6e", lineHeight: 1.2, wordBreak: "break-word", lineClamp: 2 }}>{title}</div>
             <div style={{ marginTop: 14, fontSize: 30, color: "#0369a1", fontWeight: 600 }}>{line}</div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
