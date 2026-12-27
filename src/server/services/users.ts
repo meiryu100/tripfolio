@@ -300,14 +300,25 @@ export async function cancelPasswordResets(tx: Pick<typeof db, "update">, userId
   await tx.update(t).set({ usedAt: new Date() }).where(and(eq(t.userId, userId), isNull(t.usedAt)));
 }
 
+/**
+ * The password changed: every link already emailed stops working, including one that would move the
+ * account to a new address. Whoever asked for that may be the person the owner is locking out.
+ */
+export async function cancelEmailedLinks(tx: Pick<typeof db, "update">, userId: string) {
+  await cancelPasswordResets(tx, userId);
+  const t = schema.emailVerifications;
+  await tx.update(t).set({ usedAt: new Date() }).where(and(eq(t.userId, userId), isNull(t.usedAt)));
+  await tx.update(schema.users).set({ pendingEmail: null }).where(eq(schema.users.id, userId));
+}
+
 export async function changePassword(user: UserRow, sessionId: string, current: string, next: string) {
   // Google-only accounts can set a first password without a current one.
   if (user.passwordHash && !(await verifyPassword(current, user.passwordHash)))
     throw new HttpError("VALIDATION", "Current password is incorrect.", "current");
   const passwordHash = await hashPassword(next);
   await db.transaction(async (tx) => {
+    await cancelEmailedLinks(tx, user.id);
     await tx.update(schema.users).set({ passwordHash }).where(eq(schema.users.id, user.id));
-    await cancelPasswordResets(tx, user.id);
   });
   // A password change signs out every other device.
   await revokeOtherSessions(user.id, sessionId);
