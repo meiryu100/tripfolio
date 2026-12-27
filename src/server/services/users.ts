@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, count, eq, inArray, isNotNull, ne, or, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import { generatePublicId, hashPassword, verifyPassword } from "../auth/password";
 import { revokeOtherSessions } from "../auth/session";
 import { db, schema } from "../db";
@@ -293,14 +293,21 @@ export async function changeEmail(user: UserRow, email: string, password: string
   await sendVerification(user, email, "change");
 }
 
+/** "Reset password" links already sent stop working, e.g. after the password or email was changed. */
+export async function cancelPasswordResets(tx: Pick<typeof db, "update">, userId: string) {
+  const t = schema.passwordResets;
+  await tx.update(t).set({ usedAt: new Date() }).where(and(eq(t.userId, userId), isNull(t.usedAt)));
+}
+
 export async function changePassword(user: UserRow, sessionId: string, current: string, next: string) {
   // Google-only accounts can set a first password without a current one.
   if (user.passwordHash && !(await verifyPassword(current, user.passwordHash)))
     throw new HttpError("VALIDATION", "Current password is incorrect.", "current");
-  await db
-    .update(schema.users)
-    .set({ passwordHash: await hashPassword(next) })
-    .where(eq(schema.users.id, user.id));
+  const passwordHash = await hashPassword(next);
+  await db.transaction(async (tx) => {
+    await tx.update(schema.users).set({ passwordHash }).where(eq(schema.users.id, user.id));
+    await cancelPasswordResets(tx, user.id);
+  });
   // A password change signs out every other device.
   await revokeOtherSessions(user.id, sessionId);
   await sendSecurityNotice(user, "password");
