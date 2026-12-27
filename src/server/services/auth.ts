@@ -11,7 +11,7 @@ import { HttpError } from "../http/errors";
 import { ACCOUNT_LIMITS, rateLimit } from "../http/rate-limit";
 import { mailHtml, sendMail } from "./mailer";
 import { follow } from "./social";
-import { createUser, findByUsername, generateUsername, sendSecurityNotice } from "./users";
+import { cancelPasswordResets, createUser, findByUsername, generateUsername, sendSecurityNotice } from "./users";
 import { countAdSignup } from "./campaign-steps";
 import { sendVerification } from "./verification";
 import { ATTRIBUTION_COOKIE, decodeAttribution } from "@/lib/attribution";
@@ -168,11 +168,16 @@ export async function verifyEmail(token: string) {
     const taken = await findByEmail(row.email);
     if (taken && taken.id !== user.id)
       throw new HttpError("CONFLICT", "Another account is using this email now. Change your email again in Settings.", "token");
-    const [changed] = await db
-      .update(schema.users)
-      .set({ email: user.pendingEmail, pendingEmail: null, emailVerifiedAt: new Date() })
-      .where(eq(schema.users.id, user.id))
-      .returning();
+    const changed = await db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(schema.users)
+        .set({ email: user.pendingEmail!, pendingEmail: null, emailVerifiedAt: new Date() })
+        .where(eq(schema.users.id, user.id))
+        .returning();
+      // Reset links sent to the old address must not open the account any more.
+      await cancelPasswordResets(tx, user.id);
+      return updated;
+    });
     await sendSecurityNotice(user, "email address"); // to the old address
     return changed;
   }
@@ -232,10 +237,7 @@ export async function resetPassword(token: string, password: string) {
       .returning({ userId: schema.passwordResets.userId });
     if (!claimed) throw new HttpError("VALIDATION", "This reset link is invalid or has expired.", "token");
     // Any other reset links sent to this user stop working too.
-    await tx
-      .update(schema.passwordResets)
-      .set({ usedAt: new Date() })
-      .where(and(eq(schema.passwordResets.userId, row.userId), isNull(schema.passwordResets.usedAt)));
+    await cancelPasswordResets(tx, row.userId);
     // The reset link reached their inbox, so it also confirms the email.
     await tx
       .update(schema.users)
