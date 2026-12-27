@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm
 import { db, schema } from "../db";
 import type { TripRow, UserRow } from "../db/schema";
 import { forbidden, HttpError, notFound } from "../http/errors";
+import { limitPhotoUploads } from "../http/rate-limit";
 import { deleteObjects, putObject } from "../storage";
 import { processPhoto } from "../storage/images";
 import { assertCountry, ensureVisited } from "./countries";
@@ -165,6 +166,7 @@ async function deletePhotoObjects(keys: (string | null)[]) {
 
 /** Upload a photo (not yet attached to a trip). */
 export async function uploadPhoto(userId: string, file: Buffer) {
+  await limitPhotoUploads(userId);
   await cleanupPendingPhotos(userId);
   const img = await processPhoto(file, { full: 2048, thumb: 600 });
   const id = crypto.randomUUID();
