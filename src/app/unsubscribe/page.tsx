@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { z } from "zod";
 import { AuthLayout } from "@/components/auth-layout";
 import { Button, buttonClass, FormError } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api-client";
@@ -35,7 +36,8 @@ function Unsubscribe() {
       Email settings
     </Link>
   );
-  if (!token || !about) {
+  // A mail app or a copy-paste can cut the link, leaving a token the API would reject.
+  if (!z.uuid().safeParse(token).success || !about) {
     return (
       <AuthLayout keepSignedIn title="This link isn't complete" subtitle="Open it again from the email, or change your emails in Settings.">
         {settings}
