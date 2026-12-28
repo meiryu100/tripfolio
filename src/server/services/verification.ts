@@ -25,9 +25,11 @@ const COPY = {
 /**
  * Email a one-time link that confirms `email` for this user; earlier links stop working.
  * `change`: the address is a new one from Settings → Change Email, not the sign-up address.
+ * The account's name is never in it: the address isn't confirmed, so it may be a stranger's, and the
+ * name could be any text the sender wants them to read.
  * `campaign`: the ad they came from, so the admin page can count that they reached onboarding.
  */
-export async function sendVerification(user: { id: string; firstName: string }, email: string, kind: keyof typeof COPY = "signup", campaign?: CampaignId) {
+export async function sendVerification(user: { id: string }, email: string, kind: keyof typeof COPY = "signup", campaign?: CampaignId) {
   const copy = COPY[kind];
   const token = randomBytes(32).toString("base64url");
   await db.transaction(async (tx) => {
@@ -43,13 +45,12 @@ export async function sendVerification(user: { id: string; firstName: string }, 
     });
   });
   const url = `${env.appUrl}/verify-email?token=${token}${campaign ? `&${CAMPAIGN_PARAM}=${campaign}` : ""}`;
-  const name = user.firstName === "Traveler" ? "there" : user.firstName;
   await sendMail({
     to: email,
     subject: copy.subject,
-    text: `Hi ${name},\n\n${copy.line} (the link is valid for 24 hours):\n${url}\n\n${copy.footer}`,
+    text: `Hi there,\n\n${copy.line} (the link is valid for 24 hours):\n${url}\n\n${copy.footer}`,
     html: mailHtml({
-      greeting: `Hi ${name},`,
+      greeting: "Hi there,",
       lines: [`${copy.line}. The link is valid for 24 hours.`],
       button: { label: "Confirm my email", url },
       footer: copy.footer,

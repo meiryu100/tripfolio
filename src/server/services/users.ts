@@ -7,7 +7,7 @@ import { db, schema } from "../db";
 import type { UserRow } from "../db/schema";
 import { env } from "../env";
 import { conflict, HttpError, notFound } from "../http/errors";
-import { limitPhotoUploads } from "../http/rate-limit";
+import { limitEmailChanges, limitPhotoUploads } from "../http/rate-limit";
 import { deleteObjects, putObject } from "../storage";
 import { processPhoto } from "../storage/images";
 import { mailHtml, sendMail } from "./mailer";
@@ -289,6 +289,7 @@ export async function changeEmail(user: UserRow, email: string, password: string
     await db.update(schema.users).set({ email, pendingEmail: null }).where(eq(schema.users.id, user.id));
     return;
   }
+  await limitEmailChanges(user.id, email);
   await assertAvailable({ email }, user.id);
   await db.update(schema.users).set({ pendingEmail: email }).where(eq(schema.users.id, user.id));
   await sendVerification(user, email, "change");
