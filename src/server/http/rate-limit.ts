@@ -29,6 +29,8 @@ export const ACCOUNT_LIMITS = {
   login: { max: 10, window: 15 * 60, shared: true },
   /** Sign-up / verification / reset emails to one address (counted per kind; over it the send is skipped). */
   email: { max: 5, window: 60 * 60, shared: true },
+  /** Change Email requests: by one person, and separately to one address, so nobody can make us email strangers. */
+  emailChange: { max: 5, window: 24 * 60 * 60, shared: true },
   /** "New message" emails to one person, from all senders together (over it the send is skipped). */
   messageEmail: { max: 5, window: 24 * 60 * 60, shared: true },
 }satisfies Record<string, Limit>;
@@ -46,6 +48,15 @@ export async function limitPhotoUploads(userId: string) {
   const { count } = await countShared(`photos:${userId}`, ACCOUNT_LIMITS.photos);
   if (count > ACCOUNT_LIMITS.photos.max)
     throw new HttpError("RATE_LIMITED", `You can add up to ${ACCOUNT_LIMITS.photos.max} photos a day. Try again tomorrow.`);
+}
+
+/** Counts one Change Email request; call it before emailing the new address. */
+export async function limitEmailChanges(userId: string, newEmail: string) {
+  const { max } = ACCOUNT_LIMITS.emailChange;
+  const mine = await countShared(`email-change:${userId}`, ACCOUNT_LIMITS.emailChange);
+  if (mine.count > max) throw new HttpError("RATE_LIMITED", `You can ask to change your email up to ${max} times a day. Try again tomorrow.`);
+  const address = await countShared(`email:change:${newEmail.toLowerCase()}`, ACCOUNT_LIMITS.emailChange);
+  if (address.count > max) throw new HttpError("RATE_LIMITED", "We've already sent several emails to this address today. Try again tomorrow.");
 }
 
 const formatWait = (s: number) => (s < 90 ? `${s}s` : `${Math.ceil(s / 60)} minutes`);
