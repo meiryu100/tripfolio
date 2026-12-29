@@ -19,7 +19,7 @@ type Tab = "feed" | "friends" | "requests";
 
 export default function FriendsPage() {
   const me = useMe();
-  // The "asked to follow you" email links to /friends?tab=requests.
+  // The "asked to follow you" email and notification link to /friends?tab=requests.
   const [tab, setTab] = useState<Tab>(useSearchParams().get("tab") === "requests" ? "requests" : "feed");
   const tabs: { id: Tab; label: string; badge?: number }[] = [
     { id: "feed", label: "Activity" },

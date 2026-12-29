@@ -42,7 +42,7 @@ function describe(n: AppNotification) {
 
 function hrefFor(n: AppNotification) {
   if (n.type === "TRIP" && n.trip) return `/trips/${n.trip.id}`;
-  if (n.type === "FOLLOW_REQUEST") return "/friends";
+  if (n.type === "FOLLOW_REQUEST") return "/friends?tab=requests";
   if (n.type === "MESSAGE_REQUEST") return "/messages/requests";
   return `/u/${n.actor.username}`;
 }
