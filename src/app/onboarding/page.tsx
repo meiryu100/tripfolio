@@ -45,6 +45,8 @@ export default function OnboardingPage() {
   // Countries the photo import already made a trip for; the years step doesn't ask about them again.
   const [tripped, setTripped] = useState<string[]>([]);
   const undated = visited.filter((c) => !tripped.includes(c));
+  // Set when the demo map's wishlist or states couldn't be saved, so the picks stay for another try.
+  const [keepDemo, setKeepDemo] = useState(false);
   // Countries they colored on the landing page's demo map before signing up.
   const demo = parseDemoPicks(useSyncExternalStore(noSubscribe, readDemoPicksRaw, () => null));
   const demoCount = demo.visited.length + demo.wishlist.length;
@@ -72,7 +74,10 @@ export default function OnboardingPage() {
 
   // Every way out of the countries step keeps what was marked: Continue, Skip and Skip all.
   const saveVisited = async () => {
-    if (step === 1 && visited.length) await setStatuses(visited, "visited");
+    if (step !== 1) return;
+    if (visited.length) await setStatuses(visited, "visited");
+    // Only now are the demo picks on the account; until then a reload or another tab still finds them.
+    if (!keepDemo) clearDemoPicks();
   };
   const next = async (to: Step = afterStep(step, undated.length > 0)) => {
     setSaving(true);
@@ -103,7 +108,6 @@ export default function OnboardingPage() {
   const start = async () => {
     if (demoCount || demo.states.length) {
       setVisited(demo.visited);
-      clearDemoPicks();
       // The wishlist and states aren't shown in the next steps, so they're saved right away.
       setSaving(true);
       try {
@@ -112,6 +116,7 @@ export default function OnboardingPage() {
           await api.post("/api/me/regions", { regionCode: code, status: status === "visited" ? "VISITED" : "WANT_TO_VISIT" });
         }
       } catch (e) {
+        setKeepDemo(true);
         toast(errorMessage(e), "error");
       }
     }
@@ -151,7 +156,7 @@ export default function OnboardingPage() {
                 ? `We kept the ${demoSummary} you colored. Check them and add the rest — it takes about a minute.`
                 : "Let's paint your map. It takes about a minute — and you can skip anything."}
             </p>
-            <Button size="lg" className="mt-8 min-w-48" onClick={start}>
+            <Button size="lg" className="mt-8 min-w-48" onClick={start} loading={saving}>
               Let&apos;s go <ArrowRight className="size-5" />
             </Button>
           </Centered>
