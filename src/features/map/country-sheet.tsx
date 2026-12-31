@@ -1,12 +1,11 @@
 "use client";
 
 import { CalendarDays, Check, ChevronRight, Circle, Compass, Heart, Images, Plus } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { TripCover } from "@/components/photo";
-import { Avatar, Button, Sheet, SheetClose, Skeleton } from "@/components/ui";
+import { Avatar, Button, navigateFromOverlay, OverlayLink, Sheet, SheetClose, Skeleton } from "@/components/ui";
 import { useMe } from "@/features/auth/api";
 import { useCountryDetail } from "@/features/explore/api";
 import { InviteCard } from "@/features/share/share";
@@ -87,13 +86,13 @@ function CountrySheetBody({ code, username }: { code: string; username: string }
         {isMine ? <MyCountry code={code} name={country.name} /> : <TheirCountry code={code} username={username} />}
         {isRegionCountry(code) && <OpenRegionsMap country={code} />}
         <PeopleYouFollow code={code} exclude={isMine ? undefined : username} />
-        <Link
+        <OverlayLink
           href={`/explore/${code.toLowerCase()}`}
           onClick={closeCountry}
           className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand hover:underline"
         >
           <Compass className="size-4" aria-hidden /> Discover {country.name}
-        </Link>
+        </OverlayLink>
       </div>
     </div>
   );
@@ -326,11 +325,11 @@ function OpenRegionsMap({ country }: { country: RegionCountry }) {
   const router = useRouter();
   const info = REGION_COUNTRIES[country];
   const open = () => {
-    closeCountry();
     setMapView(country);
     const tabs = document.querySelector('[role="tablist"][aria-label="Map"]');
     if (tabs) tabs.scrollIntoView({ behavior: "smooth", block: "center" });
-    else router.push("/map");
+    else navigateFromOverlay(() => router.push("/map"));
+    closeCountry();
   };
   return (
     <button
@@ -375,7 +374,7 @@ function PeopleYouFollow({ code, exclude }: { code: string; exclude?: string }) 
 function PersonLine({ user, text, tone }: { user: UserSummary; text: string; tone: "visited" | "wishlist" }) {
   return (
     <li>
-      <Link
+      <OverlayLink
         href={`/u/${user.username}`}
         onClick={closeCountry}
         className="flex min-h-11 items-center gap-2.5 rounded-xl px-2 text-sm transition duration-200 hover:bg-surface-2"
@@ -385,7 +384,7 @@ function PersonLine({ user, text, tone }: { user: UserSummary; text: string; ton
           <span className="font-semibold">{user.firstName}</span> {text}
         </span>
         <span className={cn("size-2 rounded-full", tone === "visited" ? "bg-visited" : "bg-wishlist")} aria-hidden />
-      </Link>
+      </OverlayLink>
     </li>
   );
 }
@@ -394,7 +393,7 @@ function TripRow({ trip, index }: { trip: Trip; index?: number }) {
   const flag = getCountry(trip.countryCode)?.flag ?? "🌍";
   const dates = formatDateRange(trip.startDate, trip.endDate, true);
   return (
-    <Link
+    <OverlayLink
       href={`/trips/${trip.id}`}
       onClick={closeCountry}
       className="group flex gap-3 rounded-[20px] bg-surface p-2 pr-3 shadow-card transition duration-200 hover:bg-surface-2 dark:border dark:border-border"
@@ -417,6 +416,6 @@ function TripRow({ trip, index }: { trip: Trip; index?: number }) {
         </p>
       </div>
       <ChevronRight className="size-5 self-center text-muted transition group-hover:translate-x-0.5" aria-hidden />
-    </Link>
+    </OverlayLink>
   );
 }

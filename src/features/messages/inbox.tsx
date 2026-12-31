@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { SkyScene } from "@/components/illustrations";
-import { Avatar, Button, ErrorState, Sheet, SheetClose, Skeleton, Spinner } from "@/components/ui";
+import { Avatar, Button, ErrorState, navigateFromOverlay, Sheet, SheetClose, Skeleton, Spinner } from "@/components/ui";
 import { useMe } from "@/features/auth/api";
 import { useSearch } from "@/features/explore/api";
 import { useFriends } from "@/features/social/api";
@@ -197,8 +197,8 @@ export function ComposeSheet({ open, onClose }: { open: boolean; onClose: () => 
     onClose();
   };
   const pick = (u: UserSummary) => {
+    navigateFromOverlay(() => router.push(`/messages/t/${u.username}`));
     close();
-    router.push(`/messages/t/${u.username}`);
   };
 
   return (

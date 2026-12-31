@@ -1,9 +1,8 @@
 "use client";
 
 import { Ban, Flag, ShieldCheck, Trash2, UserRound } from "lucide-react";
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { Button, Sheet, SheetClose, Textarea } from "@/components/ui";
+import { Button, OverlayLink, Sheet, SheetClose, Textarea } from "@/components/ui";
 import { errorMessage } from "@/lib/api-client";
 import type { UserSummary } from "@/lib/types";
 import { toast } from "@/lib/ui";
@@ -160,9 +159,9 @@ export function UserActionsSheet({
       <Sheet open={open && !confirm && !reporting} onClose={onClose} label={`${user.firstName} ${user.lastName}`} className="sm:max-w-sm">
         <div className="divide-y divide-border pb-2">
           {showProfileLink && (
-            <Link href={`/u/${user.username}`} className={item} onClick={onClose}>
+            <OverlayLink href={`/u/${user.username}`} className={item} onClick={onClose}>
               <UserRound className="size-5 text-muted" aria-hidden /> View profile
-            </Link>
+            </OverlayLink>
           )}
           <button className={item} onClick={() => setReporting(true)}>
             <Flag className="size-5 text-muted" aria-hidden /> Report
