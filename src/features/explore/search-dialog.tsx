@@ -3,7 +3,7 @@
 import { Luggage, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { Avatar, Sheet, Spinner } from "@/components/ui";
+import { Avatar, navigateFromOverlay, Sheet, Spinner } from "@/components/ui";
 import { getCountry } from "@/lib/countries";
 import { plural } from "@/lib/utils";
 import { useSearch } from "./api";
@@ -32,8 +32,8 @@ function SearchBody({ onClose, onPickCountry }: { onClose: () => void; onPickCou
   const { data, isFetching, isError, debouncedQuery, isDebouncing } = useSearch(q);
   const has = data && (data.users.length || data.countries.length || data.trips.length);
   const go = (href: string) => {
+    navigateFromOverlay(() => router.push(href));
     onClose();
-    router.push(href);
   };
 
   return (

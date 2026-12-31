@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CountrySearch } from "@/components/country-search";
 import { Photo } from "@/components/photo";
-import { Button, FormError, Input, Sheet, SheetClose, Skeleton, Textarea } from "@/components/ui";
+import { Button, FormError, Input, navigateFromOverlay, Sheet, SheetClose, Skeleton, Textarea } from "@/components/ui";
 import { useMe } from "@/features/auth/api";
 import { useUserMap } from "@/features/map/api";
 import { ApiError, errorMessage } from "@/lib/api-client";
@@ -164,10 +164,10 @@ function TripForm({ trip, presetCountry }: { trip?: Trip; presetCountry?: string
       {
         onSuccess: (saved) => {
           fresh.current = [];
+          if (!trip && !presetCountry) navigateFromOverlay(() => router.push(`/trips/${saved.id}`));
           closeTripEditor();
           pulseCountry(saved.countryCode);
           toast(trip ? "Trip updated ✓" : `Trip added to ${c?.name ?? "your world"} ✓`);
-          if (!trip && !presetCountry) router.push(`/trips/${saved.id}`);
         },
         onError: (err) =>
           setError(err instanceof ApiError ? { message: err.message, field: err.field } : { message: errorMessage(err) }),
@@ -179,9 +179,9 @@ function TripForm({ trip, presetCountry }: { trip?: Trip; presetCountry?: string
     if (!trip) return;
     del.mutate(trip, {
       onSuccess: () => {
+        navigateFromOverlay(() => router.replace("/trips"));
         closeTripEditor();
         toast("Trip deleted", "info");
-        router.replace("/trips");
       },
       onError: (err) => setError({ message: errorMessage(err) }),
     });

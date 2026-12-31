@@ -2,12 +2,14 @@
 
 import { AlertTriangle, Compass, Loader2, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   forwardRef,
   useEffect,
   useId,
   useRef,
   type ButtonHTMLAttributes,
+  type ComponentProps,
   type InputHTMLAttributes,
   type ReactNode,
   type TextareaHTMLAttributes,
@@ -273,7 +275,8 @@ let backCounter = 0;
 /**
  * While `active`, the phone's Back button (or a swipe back) closes the overlay instead of leaving the
  * page: opening pushes one history entry, popping it calls `onClose`. When the overlay closes any other
- * way, its entry is removed again so Back works as usual.
+ * way, its entry is removed again so Back works as usual. A tap inside an overlay that opens another
+ * page must go through `navigateFromOverlay` (or `OverlayLink`), or that removal cancels the navigation.
  */
 export function useBackToClose(active: boolean, onClose: () => void) {
   const closeRef = useRef(onClose);
@@ -290,7 +293,7 @@ export function useBackToClose(active: boolean, onClose: () => void) {
     backStack.push(id);
 
     const onPop = () => {
-      if (gone) return;
+      if (gone || !backStack.includes(id)) return;
       // Our entry is gone when we landed below it: on a lower overlay's entry, or on none.
       const landed = backStack.indexOf(window.history.state?.[BACK_KEY]);
       if (backStack.indexOf(id) > landed) {
@@ -302,7 +305,8 @@ export function useBackToClose(active: boolean, onClose: () => void) {
     window.addEventListener("popstate", onPop);
     return () => {
       window.removeEventListener("popstate", onPop);
-      if (gone) return;
+      // Not in the stack: already popped by Back, or taken out by navigateFromOverlay.
+      if (gone || !backStack.includes(id)) return;
       backStack.splice(backStack.indexOf(id), 1);
       // Closed by X / Save / Escape: drop our entry, unless a navigation already moved on.
       setTimeout(() => {
@@ -310,6 +314,38 @@ export function useBackToClose(active: boolean, onClose: () => void) {
       }, 0);
     };
   }, [active]);
+}
+
+/**
+ * Open another page from inside an overlay. The overlays' history entries are removed first and
+ * `navigate` runs only once that has happened. Call it before closing the overlay.
+ */
+export function navigateFromOverlay(navigate: () => void) {
+  const top = backStack[backStack.length - 1];
+  if (!top || window.history.state?.[BACK_KEY] !== top) return navigate();
+  const entries = backStack.splice(0).length;
+  // The timeout lets Next's own popstate handler finish first.
+  window.addEventListener("popstate", () => setTimeout(navigate, 0), { once: true });
+  window.history.go(-entries);
+}
+
+/** A `Link` inside an overlay; `onClick` should close the overlay. */
+export function OverlayLink({ href, onClick, ...props }: Omit<ComponentProps<typeof Link>, "href"> & { href: string }) {
+  const router = useRouter();
+  return (
+    <Link
+      {...props}
+      href={href}
+      onClick={(e) => {
+        // Modified clicks open a new tab and leave this page alone.
+        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+          e.preventDefault();
+          navigateFromOverlay(() => router.push(href));
+        }
+        onClick?.(e);
+      }}
+    />
+  );
 }
 
 /** Centered dialog on desktop, bottom sheet on mobile. */
