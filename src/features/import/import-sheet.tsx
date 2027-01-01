@@ -16,10 +16,15 @@ import { cn, plural } from "@/lib/utils";
 import { type Found, type PhotoScan, scanPhotos } from "./read-photos";
 
 const month = (ms: number) => new Date(ms).toLocaleDateString("en-US", { month: "short", year: "numeric" });
-const when = (f: Found) => (month(f.first) === month(f.last) ? month(f.first) : `${month(f.first)} · ${month(f.last)}`);
+const when = (f: Found) => {
+  if (f.first === null || f.last === null) return null;
+  return month(f.first) === month(f.last) ? month(f.first) : `${month(f.first)} · ${month(f.last)}`;
+};
+const noteOf = (f: Found) => [when(f), plural(f.count, "photo")].filter(Boolean).join(" · ");
 
 /** Years the photos of a country were taken in, newest first. */
 const yearsOf = (f: Found) => {
+  if (f.first === null || f.last === null) return [];
   const last = new Date(f.last).getFullYear();
   const first = new Date(f.first).getFullYear();
   return Array.from({ length: last - first + 1 }, (_, i) => last - i);
@@ -124,7 +129,7 @@ export function ImportSheet({
   const pickedRegions = countryRows.flatMap(([code]) =>
     skipped.has(code) ? [] : regionsOf(code).filter(([r]) => !regionVisited(r) && !skipped.has(r)).map(([r]) => r),
   );
-  const tripYearOf = (code: string, found: Found) => (code in tripYears ? tripYears[code] : new Date(found.last).getFullYear());
+  const tripYearOf = (code: string, found: Found) => (code in tripYears ? tripYears[code] : (yearsOf(found)[0] ?? null));
   const addCount = new Set([...pickedCountries, ...pickedRegions.map((r) => r.slice(0, 2))]).size;
 
   const refresh = () =>
@@ -264,7 +269,7 @@ export function ImportSheet({
                       <Row
                         flag={getCountry(code)?.flag}
                         name={getCountry(code)?.name ?? code}
-                        note={`${when(found)} · ${plural(found.count, "photo")}`}
+                        note={noteOf(found)}
                         badge={code === homeCode ? "Home" : undefined}
                         state={visited(code) ? "have" : skipped.has(code) ? "off" : "on"}
                         disabled={added.has(code)}
@@ -292,7 +297,7 @@ export function ImportSheet({
                         <div key={r} className="mt-1.5 ml-6">
                           <Row
                             name={getRegion(r)?.name ?? r}
-                            note={`${when(rf)} · ${plural(rf.count, "photo")}`}
+                            note={noteOf(rf)}
                             state={regionVisited(r) ? "have" : skipped.has(code) || skipped.has(r) ? "off" : "on"}
                             disabled={skipped.has(code) || added.has(r)}
                             onToggle={() => toggle(r)}

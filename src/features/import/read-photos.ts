@@ -4,9 +4,9 @@ import { locate } from "./locate";
 export interface Found {
   /** Photos placed in this country / region. */
   count: number;
-  /** Earliest and latest photo date (ms since epoch). */
-  first: number;
-  last: number;
+  /** Earliest and latest photo date (ms since epoch); `null` when no photo had a believable date. */
+  first: number | null;
+  last: number | null;
 }
 
 export interface PhotoScan {
@@ -18,13 +18,27 @@ export interface PhotoScan {
 
 const PARALLEL = 6;
 
-function add(into: Record<string, Found>, code: string, at: number) {
-  const f = into[code];
-  if (f) {
-    f.count += 1;
-    f.first = Math.min(f.first, at);
-    f.last = Math.max(f.last, at);
-  } else into[code] = { count: 1, first: at, last: at };
+const EARLIEST = new Date(1950, 0, 1).getTime();
+
+/**
+ * When a photo was taken, from the first believable source. A camera with no clock set writes
+ * "0000:00:00 00:00:00" (read as 1899), and a wrong clock can be years ahead.
+ */
+function takenAt(...sources: unknown[]): number | null {
+  const latest = Date.now();
+  for (const source of sources) {
+    const ms = source instanceof Date ? source.getTime() : source;
+    if (typeof ms === "number" && ms >= EARLIEST && ms <= latest) return ms;
+  }
+  return null;
+}
+
+function add(into: Record<string, Found>, code: string, at: number | null) {
+  const f = (into[code] ??= { count: 0, first: null, last: null });
+  f.count += 1;
+  if (at === null) return;
+  f.first = Math.min(f.first ?? at, at);
+  f.last = Math.max(f.last ?? at, at);
 }
 
 /**
@@ -47,8 +61,7 @@ export async function scanPhotos(files: File[], onProgress: (scan: PhotoScan, do
         if (typeof lat !== "number" || typeof lon !== "number") {
           scan.noLocation += 1;
         } else {
-          const taken = tags.DateTimeOriginal ?? tags.CreateDate;
-          const at = taken instanceof Date && !Number.isNaN(taken.getTime()) ? taken.getTime() : file.lastModified;
+          const at = takenAt(tags.DateTimeOriginal, tags.CreateDate, file.lastModified);
           const { country, region } = locate(lat, lon);
           if (!country) scan.noLocation += 1;
           else {
